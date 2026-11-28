@@ -13,7 +13,9 @@ export GenuineBands=$'20000 -47.6\n19000 -47.3\n18000 -47.2\n17000 -46.9\n16000 
 export TranscodeBands=$'19000 -104.7\n18000 -103.9\n17000 -102.1\n16000 -49.7\n15000 -46.8\n14000 -46.4\n13000 -46.2'
 
 # Fakes of the tools. Each judges a file by its content: a marker word (virus, text, corrupt,
-# transcode) or "damaged N" for a file with N damaged frames. They are exported so that the
+# transcode, badcover) or "damaged N" for a file with N damaged frames. For a badcover file, ffmpeg
+# logs a png decoder error as it opens the file and, as the real ffmpeg does for a mislabelled
+# embedded cover, fails unless -map 0:a restricts the decode to the audio. They are exported so that the
 # script, executed as its own process, calls them.
 # CLAM_SIGNATURES and FFMPEG_VERSION set the versions they report; CLAM_FLAGS sets the marker word
 # clamscan flags, and FFMPEG_BROKEN=1 makes every decode fail.
@@ -47,6 +49,10 @@ ffmpeg () {
   input=$2
   [[ -n ${FFMPEG_BROKEN:-} ]] && return 234
   grep -q corrupt "$input" && return 234
+  if grep -q badcover "$input"; then
+    printf '[png @ 0x5555] Invalid PNG signature 0xFFD8FFE000104A46.\n' >&2
+    [[ $* == *'-map 0:a'* || $* == *-filter_complex* ]] || return 69
+  fi
   if [[ $* != *-filter_complex* ]]; then
     read -r word count < "$input"
     [[ $word == damaged ]] || return 0
@@ -150,6 +156,25 @@ $d/setup.exe: type: neither audio nor artwork" "$? $output"
       status=$?
       assert equal "$d/02.flac: decode: ffmpeg cannot decode the file
 $d/02.flac: flac: flac -t reports an error|1 $d/01.flac: decode: ffmpeg cannot decode the file" "$first|$status $second"
+    ti
+
+    it 'decodes only the audio, so a file whose embedded cover is mislabelled passes'
+      make_files downloads/album/01.flac:badcover
+      output=$(bash "$Script" "$TestRoot/downloads/album")
+      assert equal '0 ' "$? $output"
+    ti
+
+    it 'checks a file that two given paths contain once and prints each cached result once'
+      d=$TestRoot/downloads/album
+      make_files downloads/album/01.flac:corrupt
+      first=$(bash "$Script" "$d" "$d/01.flac")
+      # Repeats every cache row, as two concurrent invocations of one file can
+      cat "$SOULSEEK_CACHE/check.tsv" "$SOULSEEK_CACHE/check.tsv" > "$TestRoot/doubled"
+      mv "$TestRoot/doubled" "$SOULSEEK_CACHE/check.tsv"
+      second=$(bash "$Script" "$d")
+      expected="$d/01.flac: decode: ffmpeg cannot decode the file
+$d/01.flac: flac: flac -t reports an error"
+      assert equal "$expected|$expected" "$first|$second"
     ti
 
     it 'checks every file again when the ClamAV signatures or a tool version change'

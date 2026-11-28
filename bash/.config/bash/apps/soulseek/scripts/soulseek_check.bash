@@ -20,6 +20,9 @@ readonly SIGNATURE_MAX_AGE_DAYS=3
 # 26 ms); up to MAX_DAMAGED_FRAMES of them are therefore a warning.
 readonly MAX_DAMAGED_FRAMES=50
 readonly WARNING_SUFFIX=' (warning)'
+# ffmpeg probes an embedded cover with an image decoder when it opens a file, and these decoders log
+# a damaged or mislabelled cover (such as a JPEG declared as image/png); said lines concern no audio
+readonly IMAGE_DECODER_LINE='^\[(png|mjpeg|bmp|gif|webp|tiff) @ '
 # One job per physical core (lscpu prints one CORE,SOCKET line per logical CPU, and the two
 # hyperthreads of a core share a pair). A second job on a core's other hyperthread adds little
 # throughput and slows every other process on that core.
@@ -94,11 +97,15 @@ skipped () {
   return 1
 }
 
-# Prints the NUL-delimited files in the given paths $@, sans skipped files and partial downloads.
+# Prints the NUL-delimited files in the given paths $@, sans skipped files, partial downloads, and
+# repeats (a file that two of the given paths contain is printed once).
 list_files () {
   local file
+  local -A listed=()
   # -L follows symlinks; `-path X -prune -o` excludes the folder X and everything in it
   while IFS= read -r -d '' file; do
+    [[ -z ${listed[$file]:-} ]] || continue
+    listed[$file]=1
     skipped "$file" || printf '%s\0' "$file"
   done < <(find -L "$@" -path "$INCOMPLETE_DIR" -prune -o -type f -print0)
 }
@@ -144,13 +151,17 @@ load_hashes () {
 
 # Fills the associative array CACHED with the cached results of the given versions $1 and $2,
 # keyed "sha256<TAB>version", as newline-delimited result lines. Rewrites the cache sans the rows
-# of other versions, which no invocation can reuse.
+# of other versions, which no invocation can reuse, and sans repeated rows. A row repeats when two
+# checks of one file both finish prior to either recording its result (two concurrent invocations).
 load_cache () {
   local hash version result kept
+  local -A seen=()
   [[ -f $CACHE_FILE ]] || return 0
   kept=$(mktemp "$CACHE_FILE.XXXXXX") || die 'mktemp failed'
   while IFS=$'\t' read -r hash version result; do
     [[ $version == "$1" || $version == "$2" ]] || continue
+    [[ -z ${seen[$hash$'\t'$version$'\t'$result]:-} ]] || continue
+    seen[$hash$'\t'$version$'\t'$result]=1
     # `+=` creates the key even for an empty result (a pass); `${result:+X}` adds X only for a
     # non-empty result, so a pass adds no line
     CACHED[$hash$'\t'$version]+=${result:+$result$'\n'}
@@ -278,20 +289,26 @@ cutoff () {
   '
 }
 
-# Prints a decode line for the given file $1 if ffmpeg cannot decode it or finds damaged frames in
-# it. ffmpeg prints "Error submitting packet to decoder" once per damaged frame; the repeat flag
-# prevents it from folding identical lines into "Last message repeated" lines. Other error output
-# counts one frame per line.
+# Prints a decode line for the given file $1 if ffmpeg cannot decode its audio or finds damaged
+# frames in it. ffmpeg prints "Error submitting packet to decoder" once per damaged frame; the repeat
+# flag prevents it from folding identical lines into "Last message repeated" lines. Other error
+# output counts one frame per line, sans the lines of IMAGE_DECODER_LINE.
 check_decode () {
-  local errors damaged unit=frames suffix=$WARNING_SUFFIX
-  # `2>&1 > /dev/null` sends stderr into the substitution and discards stdout
-  if ! errors=$(ffmpeg -nostdin -threads 1 -v repeat+error -i "$1" -f null - 2>&1 > /dev/null); then
+  local output errors='' line damaged unit=frames suffix=$WARNING_SUFFIX
+  # -map 0:a decodes only the audio streams. ffmpeg otherwise also decodes an embedded cover, which
+  # it presents as a video stream, and a bad cover fails the whole decode.
+  # `2>&1 > /dev/null` sends stderr into the substitution and discards stdout.
+  if ! output=$(ffmpeg -nostdin -threads 1 -v repeat+error -i "$1" -map 0:a -f null - 2>&1 > /dev/null); then
     printf '%s: decode: ffmpeg cannot decode the file\n' "$1"
     return 0
   fi
+  while IFS= read -r line; do
+    [[ -z $line || $line =~ $IMAGE_DECODER_LINE ]] || errors+=$line$'\n'
+  done <<< "$output"
   [[ -n $errors ]] || return 0
   damaged=$(grep -c 'Error submitting packet to decoder' <<< "$errors")
-  ((damaged)) || damaged=$(wc -l <<< "$errors")
+  # errors ends in a newline, so wc -l counts its lines exactly
+  ((damaged)) || damaged=$(printf '%s' "$errors" | wc -l)
   ((damaged == 1)) && unit=frame
   ((damaged > MAX_DAMAGED_FRAMES)) && suffix=''
   printf '%s: decode: %s damaged %s%s\n' "$1" "$damaged" "$unit" "$suffix"
