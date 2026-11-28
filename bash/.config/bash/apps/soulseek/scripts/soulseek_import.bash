@@ -50,10 +50,12 @@ every folder passed that run and no file changed since. It asks whether to impor
 incomplete album, then asks for each album's category and genres, offering the proposed values.
 genres takes a comma-delimited list, or - for none. Each value must be one that an album in the
 library already has, or a new value that you confirm. beets writes the tags, moves the audio
-files and the album's image (as cover.<ext>, not embedded) to the library, and sets archive=1,
-category, genres, missing, and missing_note. After the imports, it lists the files left in each
-download folder and asks whether to delete the folder; an empty folder is deleted without asking,
-and a folder that still contains an audio file is kept.
+files to the library, and sets archive=1, category, genres, missing, and missing_note. Every
+JPEG and PNG in the download folder is moved unchanged into the album folder, keeping its
+subfolder and taking the extension of its content (.jpg or .png); beets names the image it picks
+as the album art cover.jpg or cover.png. Nothing is embedded in the audio files. The download
+folder and its other files (logs, playlists, notes) are then deleted, unless the folder still
+contains an audio file.
 
   -i, --id ID      match the folder only against this MusicBrainz or Discogs release ID, at any
                    similarity; takes exactly one FOLDER
@@ -326,44 +328,101 @@ album_art () {
   printf '%s\n' "${art##*/}"
 }
 
-# Deletes the given download folder $1 after its import. Deletes an empty folder without asking,
-# keeps a folder that still contains an audio file, and otherwise lists the remaining files and
-# asks first. Refuses a folder in the given library folder $2.
-remove_download () {
-  local folder=$1 library=$2 file name extension
-  local -a files=()
-  [[ -d $folder ]] || return 0
-  [[ $folder != "$library" && $folder != "$library"/* ]] || die "refusing to delete $folder in the library"
-  # 1. Collect the remaining files, and keep the folder if beets left an audio file in it.
+# Prints the extension that the content of the given file $1 calls for: jpg for a JPEG and png for
+# a PNG, per `file --mime-type`. Prints nothing for any other file. jpg is used because it is the
+# prevalent spelling of the image/jpeg extension, a legacy of three-character DOS extensions.
+image_extension () {
+  case $(file -b --mime-type -- "$1") in
+    image/jpeg) printf 'jpg\n' ;;
+    image/png) printf 'png\n' ;;
+  esac
+}
+
+# Prints the given path $1 with its file name's extension replaced by the given extension $2. A
+# name without an extension gains one.
+with_extension () {
+  # `##*/` leaves the file name and `%/*` the folder; `%.*` removes the name's extension
+  local name=${1##*/} stem
+  stem=$name
+  [[ $name == ?*.* ]] && stem=${name%.*}
+  printf '%s/%s.%s\n' "${1%/*}" "$stem" "$2"
+}
+
+# Prints the given path $1 if no file has it, and otherwise $1 with " (2)", " (3)", and so forth
+# inserted before its extension, whichever is first free.
+free_path () {
+  local path=$1 name=${1##*/} stem extension='' n=2
+  stem=$name
+  if [[ $name == ?*.* ]]; then
+    stem=${name%.*}
+    extension=.${name##*.}
+  fi
+  while [[ -e $path ]]; do
+    path=${1%/*}/$stem" ($n)"$extension
+    n=$((n + 1))
+  done
+  printf '%s\n' "$path"
+}
+
+# Renames each JPEG and PNG in the given folder $1 to the extension its content calls for, prior to
+# the import. The image that beets moves as the album art is therefore named cover.jpg or
+# cover.png as well.
+normalize_images () {
+  local file extension
   while IFS= read -r -d '' file; do
-    # `##*/` leaves the file name and `##*.` its extension; `,,` lowercases it
+    extension=$(image_extension "$file")
+    [[ -n $extension && $file != *."$extension" ]] || continue
+    mv -n -- "$file" "$(free_path "$(with_extension "$file" "$extension")")" \
+      || die "renaming $file failed"
+  done < <(find "$1" -type f -print0)
+}
+
+# Prints the first audio file left in the given folder $1, or nothing.
+remaining_audio () {
+  local file name extension
+  while IFS= read -r -d '' file; do
+    # `,,` lowercases the extension
     name=${file##*/}
     extension=''
     [[ $name == *.* ]] && extension=${name##*.}
     if [[ -n $extension && $AUDIO_EXTENSIONS == *" ${extension,,} "* ]]; then
-      printf 'soulseek_import: kept %s, which still contains %s\n' "$folder" "${file#"$folder"/}" >&2
+      printf '%s\n' "$file"
       return 0
     fi
-    files+=("${file#"$folder"/}")
-  done < <(find "$folder" -type f -print0)
+  done < <(find "$1" -type f -print0)
+}
 
-  # 2. Ask before deleting files; an empty folder needs no question.
-  if ((${#files[@]})); then
-    printf '\n%s still contains:\n' "$folder"
-    printf '  %s\n' "${files[@]}"
-    if ! ask_yes '  delete the folder and these files?'; then
-      printf 'soulseek_import: kept %s\n' "$folder"
-      return 0
-    fi
+# Moves every JPEG and PNG left in the given download folder $1 into the given album folder $2,
+# keeping its subfolder, then deletes the download folder with its other files. Keeps the download
+# folder if it still contains an audio file, and refuses one in the given library folder $3.
+finish_download () {
+  local folder=$1 album=$2 library=$3 audio file target
+  [[ -d $folder ]] || return 0
+  [[ $folder != "$library" && $folder != "$library"/* ]] || die "refusing to delete $folder in the library"
+  # 1. Keep the folder whole if beets left an audio file in it.
+  audio=$(remaining_audio "$folder")
+  if [[ -n $audio ]]; then
+    printf 'soulseek_import: kept %s, which still contains %s\n' "$folder" "${audio#"$folder"/}" >&2
+    return 0
   fi
+  # 2. Move the images; `#"$folder"/` leaves a file's path relative to the download folder.
+  while IFS= read -r -d '' file; do
+    [[ -n $(image_extension "$file") ]] || continue
+    target=$(free_path "$album/${file#"$folder"/}")
+    mkdir -p -- "${target%/*}" || die "creating ${target%/*} failed"
+    # free_path chose a path no file has; -n still refuses to overwrite one
+    mv -n -- "$file" "$target" || die "moving $file failed"
+    printf '  image: %s\n' "${target#"$album"/}"
+  done < <(find "$folder" -type f -print0)
+  # 3. Delete the folder with what remains in it.
+  find "$folder" -type f -printf '  deleted: %P\n'
   rm -r -- "$folder" || die "deleting $folder failed"
-  printf 'soulseek_import: deleted %s\n' "$folder"
 }
 
 # Imports every folder of FOLDERS as proposed; the given arguments $@ are passed to soulseek_check.
 apply () {
   local folder line library imported art categories_in_use genres_in_use i
-  local -a check_args=("$@") records=() categories=() genres=() imported_folders=()
+  local -a check_args=("$@") records=() categories=() genres=()
   local -A record FAILED=()
 
   # 1. Load every saved proposal, which also confirms that no file changed since.
@@ -394,27 +453,23 @@ apply () {
     genres[i]=$(ask_genres "${record[genres]}" "$genres_in_use")
   done
 
-  # 4. Import each album that was not skipped. A failed import stops the invocation and keeps the
-  # proposals and folders of the albums not yet imported.
+  # 4. Import each album that was not skipped, then move its images and delete its download
+  # folder. A failed import stops the invocation and keeps the proposals and folders of the albums
+  # not yet imported.
   for i in "${!records[@]}"; do
     read_record "${records[i]}" record
     if [[ -z ${categories[i]} ]]; then
       printf 'soulseek_import: skipped %s\n' "${record[folder]}"
       continue
     fi
+    normalize_images "${record[folder]}"
     imported=$(import_album record "${categories[i]}" "${genres[i]}" "$library") || exit 1
-    imported_folders+=("${record[folder]}")
     # `{,.files}` expands to the proposal file and its manifest
     rm -f -- "$(proposal_file "${record[folder]}")"{,.files}
     printf 'soulseek_import: imported %s\n' "$imported"
     art=$(album_art "${record[release_id]}") || die 'beet ls failed'
     printf '  art: %s\n' "${art:-none}"
-  done
-
-  # 5. Offer to delete each imported album's download folder, after every import so that the
-  # imports need no attention.
-  for folder in "${imported_folders[@]}"; do
-    remove_download "$folder" "$library"
+    finish_download "${record[folder]}" "$imported" "$library"
   done
   # beets rewrote every imported file with its tags, which changed each file's SHA-256. The files are
   # not checked again here: soulseek_share checks an album the first time it shares it.

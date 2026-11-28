@@ -21,6 +21,15 @@ soulseek_check () {
   }
 }
 
+# A fake `file --mime-type`, which judges a file by its first line: "jpeg" or "png"
+file () {
+  case $(head -n 1 -- "${@: -1}") in
+    jpeg) printf 'image/jpeg\n' ;;
+    png) printf 'image/png\n' ;;
+    *) printf 'text/plain\n' ;;
+  esac
+}
+
 # A fake beets:
 #   propose  fails a folder named "nomatch", proposes one missing track and no genres for a folder
 #            named "partial", and proposes the genres Minimalism and Classical for a folder named
@@ -97,6 +106,18 @@ describe 'soulseek_import'
     ti
   end_describe
 
+  describe 'with_extension and free_path'
+    it 'replace or add an extension, and number a path that a file already has'
+      mkdir -p "$TestRoot/paths.d"
+      touch "$TestRoot/paths.d/cover.jpg" "$TestRoot/paths.d/cover (2).jpg"
+      result=$(for path in /a.b/c /a/back.JPEG /a/.hidden; do
+        printf '%s|' "$(with_extension "$path" jpg)"
+      done; free_path "$TestRoot/paths.d/cover.jpg"; free_path "$TestRoot/paths.d/back.jpg")
+      assert equal "/a.b/c.jpg|/a/back.jpg|/a/.hidden.jpg|$TestRoot/paths.d/cover (3).jpg
+$TestRoot/paths.d/back.jpg" "$result"
+    ti
+  end_describe
+
   describe 'main'
     alias setup='rm -rf "$DOWNLOADS" "$LIB" "$SOULSEEK_CACHE" "$IMPORTS"; touch "$IMPORTS"'
 
@@ -109,16 +130,22 @@ describe 'soulseek_import'
 --quiet --search-id rel-two --set archive=1 --set category=noise --set missing=0 --set genres=Drone; Minimalism $DOWNLOADS/two" "$proposed $? $(< "$IMPORTS")"
     ti
 
-    it 'asks before deleting leftovers, deletes an emptied folder, and keeps one that still has audio'
-      make_folders one two three four
+    it 'moves the images into the album by content type, deletes the rest, and keeps a folder with audio'
+      make_folders one two
+      mkdir -p "$DOWNLOADS/one/Scans"
+      printf 'jpeg\n' > "$DOWNLOADS/one/Scans/Back.JPEG"
+      printf 'jpeg\n' > "$DOWNLOADS/one/inlay.png"
+      printf 'jpeg\n' > "$DOWNLOADS/one/cover.jpeg"
+      printf 'png\n' > "$DOWNLOADS/one/front.png"
+      printf 'x\n' > "$DOWNLOADS/one/playlist.m3u"
+      printf 'x\n' > "$DOWNLOADS/one/info.nfo"
       printf 'mp3\n' > "$DOWNLOADS/two/extra.mp3"
-      rm "$DOWNLOADS/three/rip.log"
-      (main "$DOWNLOADS"/{one,two,three,four}) > /dev/null
-      output=$( (main --apply "$DOWNLOADS"/{one,two,three,four} <<< $'\n\n\n\n\n\n\n\ny\nn\n') 2>&1)
-      result=$(for path in "$DOWNLOADS"/{one,two/rip.log,three,four/rip.log} "$LIB/music_archive/Artist/one/cover.jpg"; do
-        [[ -e $path ]] && printf 'present ' || printf 'absent '
-      done)
-      assert equal "absent present absent present present|4" "${result% }|$(grep -c '^  art: cover.jpg' <<< "$output")"
+      (main "$DOWNLOADS/one" "$DOWNLOADS/two") > /dev/null
+      (main --apply "$DOWNLOADS/one" "$DOWNLOADS/two" <<< $'\n\n\n\n') > /dev/null 2>&1
+      album=$(cd "$LIB/music_archive/Artist/one" && find . -type f | sed 's|^\./||' | LC_ALL=C sort | paste -sd '|')
+      downloads=$(cd "$DOWNLOADS" && find . -type f | sed 's|^\./||' | LC_ALL=C sort | paste -sd '|')
+      assert equal "01.flac|02.flac|Scans/Back.jpg|cover (2).jpg|cover.jpg|front.png|inlay.jpg
+two/extra.mp3|two/rip.log" "$album"$'\n'"$downloads"
     ti
 
     it 'fails a folder with a failing check or without a match, but not for a non-audio file'
