@@ -2,6 +2,7 @@
 pandoc-bin
 
 # Programs the i3 config, eww widgets, and scripts launch
+autorandr-launcher-git # eve's NVIDIA X driver reports HDMI hotplug to X and not to udev, so autorandr's udev rule never runs
 brave-bin
 eww-git # eww's release truncates labels when the bar is full, which turns workspace dots into ellipses
 i3lock-color
