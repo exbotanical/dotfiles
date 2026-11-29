@@ -33,13 +33,26 @@ item_fields:
 # audio files.
 fetchart:
   sources: filesystem
-# Exact release names: Linux forbids only "/" and NUL in a name, so only those are substituted.
-# U+FF0F stands in for "/" because Nicotine+ search splits words at it, as at "/".
+# Release names stay as exact as the filesystems they reach allow. Linux forbids "/" and NUL in a
+# name. U+FF0F stands in for "/" because Nicotine+ search splits words at it, as at "/".
 path_sep_replace: ／
 drive_sep_replace: ':'
+# exFAT (the DAP's microSD card) also refuses : ? " * < > | and \ in a name, and the Linux exFAT
+# driver drops a trailing dot, so "Dinosaur Jr." and "Dinosaur Jr" collide. Each becomes its
+# fullwidth form, which exFAT accepts. The rules apply in order to each folder name and to each
+# file name sans extension.
 replace:
   '\x00': ''
   '\\': ＼
+  ':': ：
+  '\?': ？
+  '"': ＂
+  '\*': ＊
+  <: ＜
+  '>': ＞
+  '\|': ｜
+  '\s+$': ''
+  '\.$': ．
 # Lets range queries such as missing:1.. compare missing as a number.
 types:
   missing: int
