@@ -177,15 +177,24 @@ $d/01.flac: flac: flac -t reports an error"
       assert equal "$expected|$expected" "$first|$second"
     ti
 
-    it 'checks every file again when the ClamAV signatures or a tool version change'
+    it 'scans a file for malware once whatever the signatures, and checks it again for a new tool version'
       d=$TestRoot/downloads/album
       make_files downloads/album/01.flac:virus
       result=$(for run in 'CLAM_FLAGS=none' 'CLAM_FLAGS=virus' 'CLAM_FLAGS=virus CLAM_SIGNATURES=28195' \
         'FFMPEG_BROKEN=1' 'FFMPEG_BROKEN=1 FFMPEG_VERSION=8.1'; do
         printf '[%s]' "$(env $run bash "$Script" "$d" | sed "s|$d/||")"
       done)
-      assert equal '[][][01.flac: malware: Eicar-Test-Signature][01.flac: malware: Eicar-Test-Signature][01.flac: decode: ffmpeg cannot decode the file
-01.flac: malware: Eicar-Test-Signature]' "$result"
+      assert equal '[][][][][01.flac: decode: ffmpeg cannot decode the file]' "$result"
+    ti
+
+    it 'reuses a malware result cached under a ClamAV version line by an earlier version of the script'
+      d=$TestRoot/downloads/album
+      make_files downloads/album/01.flac:ok
+      mkdir -p "$SOULSEEK_CACHE"
+      hash=$(sha256sum < "$d/01.flac")
+      printf '%s\tmalware:ClamAV 1.5.4/28100/Mon Nov 23 10:00:00 2026\tmalware: Old-Signature\n' "${hash%% *}" > "$SOULSEEK_CACHE/check.tsv"
+      output=$(bash "$Script" "$d")
+      assert equal "1 $d/01.flac: malware: Old-Signature" "$? $output"
     ti
 
     it 'exits 2 without a path, on an unknown option, or for a missing path'

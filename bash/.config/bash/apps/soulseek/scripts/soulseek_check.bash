@@ -32,11 +32,14 @@ readonly JOBS
 
 # Each row of CACHE_FILE reads "sha256<TAB>version<TAB>result" and records one result of the
 # checks that version names, on the file with that SHA-256. An empty result records a pass.
-# The version is either "malware:" followed by the ClamAV version line, whose signature number
-# changes with every signature update, or "files:" followed by a hash of this script and of the
-# versions of ffmpeg, flac, and file. A result is therefore reused only for identical content
-# checked by identical code.
+# The version is either MALWARE_VERSION, so that a file is scanned for malware once whatever
+# signature updates follow, or "files:" followed by a hash of CHECKS_VERSION and of the versions
+# of ffmpeg, flac, and file. A result is therefore reused only for identical content.
 readonly CACHE_FILE=${SOULSEEK_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/soulseek}/check.tsv
+readonly MALWARE_VERSION=malware
+# Increase CHECKS_VERSION whenever the logic of a check other than the malware check changes, which
+# discards every cached result of the earlier logic.
+readonly CHECKS_VERSION=2
 
 # A lossy encoder's lowpass filter leaves a drop of CUTOFF_DROP_DB or more between two adjacent
 # 1 kHz bands. A quiet upper range (as in drone music) is no such drop, so the band below the drop
@@ -81,8 +84,9 @@ Checks:
 
 Files in $INCOMPLETE_DIR are not checked.
 
-Results are cached in $CACHE_FILE by each file's SHA-256, so a file is checked again only when
-its content, this script, or the version of ClamAV's signatures, ffmpeg, flac, or file changes.
+Results are cached in $CACHE_FILE by each file's SHA-256. A file is scanned for malware once, and
+its other checks are repeated only when its content, the checks, or the version of ffmpeg, flac,
+or file changes.
 EOF
 }
 
@@ -123,16 +127,15 @@ warn_old_signatures () {
 }
 
 # Prints the cache version of the checks other than the malware check: "files:" and the SHA-256 of
-# this script followed by the first version lines of ffmpeg, flac, and file.
+# CHECKS_VERSION followed by the first version lines of ffmpeg, flac, and file.
 files_version () {
   local ffmpeg_version flac_version file_version sum
   ffmpeg_version=$(ffmpeg -version) || die 'ffmpeg -version failed'
   flac_version=$(flac --version) || die 'flac --version failed'
   file_version=$(file --version) || die 'file --version failed'
-  # `%%$'\n'*` removes all from the first newline onward, which leaves the first line; `cat X -`
-  # writes this script X followed by its stdin (the version lines) into sha256sum
-  sum=$(printf '%s\n' "${ffmpeg_version%%$'\n'*}" "$flac_version" "${file_version%%$'\n'*}" \
-    | cat -- "${BASH_SOURCE[0]}" - | sha256sum) || die 'hashing the checks failed'
+  # `%%$'\n'*` removes all from the first newline onward, which leaves the first line
+  sum=$(printf '%s\n' "$CHECKS_VERSION" "${ffmpeg_version%%$'\n'*}" "$flac_version" "${file_version%%$'\n'*}" \
+    | sha256sum) || die 'hashing the checks failed'
   printf 'files:%s\n' "${sum%% *}"
 }
 
@@ -159,6 +162,8 @@ load_cache () {
   [[ -f $CACHE_FILE ]] || return 0
   kept=$(mktemp "$CACHE_FILE.XXXXXX") || die 'mktemp failed'
   while IFS=$'\t' read -r hash version result; do
+    # Rows from before MALWARE_VERSION name the ClamAV version line ("malware:ClamAV ...")
+    [[ $version == "$MALWARE_VERSION:"* ]] && version=$MALWARE_VERSION
     [[ $version == "$1" || $version == "$2" ]] || continue
     [[ -z ${seen[$hash$'\t'$version$'\t'$result]:-} ]] || continue
     seen[$hash$'\t'$version$'\t'$result]=1
@@ -225,6 +230,7 @@ check_malware () {
   ((${#scan[@]})) || return 0
 
   # 2. Scan the remaining files in one clamscan invocation, which loads the signatures only once.
+  [[ ! -t 2 ]] || printf 'soulseek_check: scanning %s files for malware\n' "${#scan[@]}" >&2
   printf '%s\n' "${scan[@]}" > "$3"
   scan_malware "$3"
 
@@ -372,18 +378,23 @@ check_file_cached () {
 }
 
 # Invokes check_file_cached with the given version $1 on each NUL-delimited path on stdin, as up to
-# JOBS background jobs at once.
+# JOBS background jobs at once. On a terminal, reports on stderr how many of the given total $2 of
+# files are done.
 check_each_file () {
-  local file running=0
+  local file running=0 finished=0
   while IFS= read -r -d '' file; do
     check_file_cached "$file" "$1" &
     # wait -n waits for any one job to finish, which frees a slot
     if ((++running >= JOBS)); then
       wait -n
       running=$((running - 1))
+      finished=$((finished + 1))
+      # \r returns to the start of the line, so each report overwrites the previous one
+      [[ ! -t 2 ]] || printf '\rsoulseek_check: checked %s of %s files' "$finished" "$2" >&2
     fi
   done
   wait
+  [[ ! -t 2 ]] || printf '\rsoulseek_check: checked %s of %s files\n' "$2" "$2" >&2
 }
 
 # Lowers the CPU and I/O priority of this process and so of every command it executes, which
@@ -446,7 +457,7 @@ main () {
   local clamscan_version malware_version files_version
   clamscan_version=$(clamscan --version) || die 'clamscan --version failed'
   warn_old_signatures "$clamscan_version"
-  malware_version=malware:$clamscan_version
+  malware_version=$MALWARE_VERSION
   files_version=$(files_version)
 
   # 2. List the files to check.
@@ -465,7 +476,8 @@ main () {
   # 4. Execute the checks, and sort their lines so that each file's lines are adjacent.
   results=$({
     check_malware "$work/files" "$malware_version" "$work/clamscan-list"
-    check_each_file "$files_version" < "$work/files"
+    # tr -cd '\0' keeps only the NUL terminators, whose count is the number of files
+    check_each_file "$files_version" "$(tr -cd '\0' < "$work/files" | wc -c)" < "$work/files"
   } | LC_ALL=C sort) || exit 2
   [[ -n $results ]] || return 0
   printf '%s\n' "$results"

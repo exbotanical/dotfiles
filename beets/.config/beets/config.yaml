@@ -17,12 +17,17 @@ import:
 # sets archive=1 on the albums it adds; this ensures said albums stay in the music_archive folder
 # whenever beets moves files.
 paths:
-  'archive:1 comp:true': music_archive/Various Artists/$album%aunique{}%if{$year, ($year)}/$track $title
-  'archive:1': music_archive/$albumartist/$album%aunique{}%if{$year, ($year)}/$track $title
+  'archive:1 comp:true': music_archive/Various Artists/$album%aunique{}%if{$year, ($year)}/$position $title
+  'archive:1': music_archive/$albumartist/$album%aunique{}%if{$year, ($year)}/$position $title
   default: $albumartist/$album%aunique{}%if{$year, ($year)}/$track $title
   singleton: Non-Album/$artist/$title
   comp: Various Artists/$album%aunique{}%if{$year, ($year)}/$track $title
-plugins: musicbrainz mbsync discogs chroma types fetchart candidates proposal
+plugins: musicbrainz mbsync discogs chroma types fetchart inline candidates proposal
+# position is the release's own track number when it names a side, as vinyl and cassette numbers
+# (A1, B2, C) do, and otherwise the two-digit track number. track_alt is the track number the
+# metadata source prints; it consists of digits alone on a CD or digital release.
+item_fields:
+  position: track_alt if track_alt and not track_alt.isdigit() else f"{track:02d}"
 # fetchart moves an image from the folder being imported into the album folder as cover.<ext>.
 # Only the filesystem source is enabled, so no image is downloaded, and none is embedded in the
 # audio files.
