@@ -4,6 +4,8 @@
 # to 2 seconds after each step. Before SIGKILL it writes each thread's scheduler state and kernel
 # wait channel to ~/.cache/kill_dead_window/, which records where the process was blocked. It
 # refuses to signal a process that owns other i3 windows, because the signal would close them too.
+# It refuses a window of the terminal it runs in. In an i3 tabbed or stacked container, a click on
+# the content area always selects the focused tab, which is that terminal when it was opened there.
 # Usage: kill_dead_window, then click the window to close
 
 readonly POLL_SECONDS=0.1
@@ -55,6 +57,24 @@ owns_other_windows () {
   return 1
 }
 
+# Prints the parent process ID of process $1, read from field 4 of /proc/$1/stat.
+parent_pid () {
+  local stat ppid
+  { stat=$(< "/proc/$1/stat"); } 2> /dev/null || return 1
+  read -r _ ppid _ <<< "${stat##*) }"
+  printf '%s\n' "$ppid"
+}
+
+# Succeeds when process $1 is process $2 or one of its ancestors.
+is_ancestor () {
+  local ancestor=$1 pid=$2
+  while ((pid > 0)); do
+    ((pid == ancestor)) && return 0
+    pid=$(parent_pid "$pid") || return 1
+  done
+  return 1
+}
+
 # Writes the command line of process $1 to file $2, then one line per thread: thread ID, name,
 # scheduler state, and the kernel function the thread is waiting in.
 write_thread_report () {
@@ -87,6 +107,9 @@ main () {
 
   window=$(xdotool selectwindow) || die 'no window was selected'
   pid=$(xdotool getwindowpid "$window") || die "window $window has no _NET_WM_PID"
+  if is_ancestor "$pid" "$$"; then
+    die "window $window belongs to process $pid, which runs kill_dead_window; it was not closed"
+  fi
 
   i3-msg "[id=$window] kill" > /dev/null || die "i3 could not close window $window"
   if wait_until window_gone "$window"; then

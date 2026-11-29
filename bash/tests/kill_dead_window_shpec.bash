@@ -50,6 +50,21 @@ describe 'kill_dead_window'
     ti
   end_describe
 
+  describe 'is_ancestor'
+    alias setup='shell=$BASHPID; sleep 30 & child=$!'
+    alias teardown='kill $child'
+
+    # 4194305 exceeds the largest pid_max Linux allows, so no process has that ID.
+    it 'succeeds for the process itself and each ancestor, and fails otherwise'
+      result=$(for args in "$child $child" "$shell $child" "1 $child" "$child $shell" \
+        "$child 4194305"; do
+        is_ancestor ${args% *} ${args#* }
+        printf '%s ' $?
+      done)
+      assert equal '0 0 0 1 1 ' "$result"
+    ti
+  end_describe
+
   describe 'write_thread_report'
     alias setup='dir=$(mktemp -d) || return; sleep 30 & pid=$!'
     alias teardown='kill $pid; rm -rf $dir'
@@ -65,16 +80,17 @@ describe 'kill_dead_window'
 
   describe 'main'
     alias setup='dir=$(mktemp -d) || return'
-    alias teardown='rm -rf $dir'
+    alias teardown='rm -rf $dir; unset OWNER_OF_11'
 
-    # Window 11 belongs to process 100, and window 22 to process OWNER_OF_22. Files in $dir record
+    # Window 11 belongs to process OWNER_OF_11 (100 by default), and window 22 to process OWNER_OF_22. Files in $dir record
     # the window closing and the process exiting, so each stub reports the state that the earlier
     # stub calls produced.
     stub_session () {
       xdotool () {
         case $1 in
           selectwindow) printf '11\n' ;;
-          getwindowpid) [[ $2 == 11 ]] && printf '100\n' || printf '%s\n' "$OWNER_OF_22" ;;
+          getwindowpid) [[ $2 == 11 ]] && printf '%s\n' "${OWNER_OF_11:-100}" \
+            || printf '%s\n' "$OWNER_OF_22" ;;
           getwindowname) [[ ! -e $dir/closed ]] ;;
         esac
       }
@@ -109,6 +125,15 @@ describe 'kill_dead_window'
       stub_session
       (main) 2> /dev/null
       assert equal 1 $?
+    ti
+
+    it 'leaves open a window of the terminal that runs it'
+      CLOSES=true EXITS_ON=TERM OWNER_OF_11=$PPID OWNER_OF_22=200
+      stub_session
+      (main) 2> /dev/null
+      status=$?
+      [[ -e $dir/closed ]] && closed=yes || closed=no
+      assert equal '1 no' "$status $closed"
     ti
 
     it 'exits nonzero when the process survives SIGKILL'
