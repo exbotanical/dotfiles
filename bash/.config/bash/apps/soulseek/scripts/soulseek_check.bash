@@ -84,6 +84,8 @@ Checks:
 
 Files in $INCOMPLETE_DIR are not checked.
 
+The malware scan uses the ClamAV daemon if it answers, and clamscan otherwise.
+
 Results are cached in $CACHE_FILE by each file's SHA-256. A file is scanned for malware once, and
 its other checks are repeated only when its content, the checks, or the version of ffmpeg, flac,
 or file changes.
@@ -201,12 +203,22 @@ record () {
 }
 
 # Fills the associative array FOUND, keyed by path, with the signature ClamAV finds in each file
-# of the given newline-delimited list file $1.
+# of the given newline-delimited list file $1. The ClamAV daemon (clamd) is used if it answers,
+# because it keeps the signatures loaded and scans several files at once; clamscan loads them on
+# every invocation and scans one file at a time.
 scan_malware () {
   local output status=0 line
-  # clamscan exits 1 if it finds malware and 2 or above on an error
-  output=$(clamscan --infected --no-summary --file-list="$1") || status=$?
-  ((status <= 1)) || die "clamscan exited with status $status"
+  local -a scanner=(clamscan)
+  # --fdpass lets clamdscan open each file and hand it to clamd, which runs as another user;
+  # --multiscan then has clamd scan the listed files in parallel
+  if command -v clamdscan > /dev/null && clamdscan --ping 1 > /dev/null 2>&1; then
+    scanner=(clamdscan --fdpass --multiscan)
+  else
+    printf 'soulseek_check: clamd does not answer, so clamscan scans the files one at a time\n' >&2
+  fi
+  # Both exit 1 if they find malware and 2 on an error
+  output=$("${scanner[@]}" --infected --no-summary --file-list="$1") || status=$?
+  ((status <= 1)) || die "${scanner[0]} exited with status $status"
   # Each finding reads "path: signature FOUND"
   while IFS= read -r line; do
     [[ $line == *' FOUND' ]] || continue

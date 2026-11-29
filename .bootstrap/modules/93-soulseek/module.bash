@@ -1,6 +1,7 @@
-# Prepares the Soulseek setup: its folders, and ClamAV signatures for the batch scan.
-# clamav-freshclam-once.timer, which the clamav package ships, runs freshclam daily and catches up
-# after a missed day.
+# Prepares the Soulseek setup: its folders, ClamAV signatures for the batch scan, and the ClamAV
+# daemon that soulseek_check scans through. clamav-freshclam-once.timer, which the clamav package
+# ships, runs freshclam daily and catches up after a missed day; freshclam then has the daemon
+# reload the signatures (NotifyClamd in /etc/clamav/freshclam.conf).
 readonly FOLDERS=(
   "$HOME/Downloads/soulseek/incomplete"
   "$HOME/Downloads/soulseek/received"
@@ -9,6 +10,7 @@ readonly FOLDERS=(
 )
 readonly SIGNATURES_DIR=/var/lib/clamav
 readonly FRESHCLAM_TIMER=clamav-freshclam-once.timer
+readonly CLAMD_SERVICE=clamav-daemon.service
 
 module::applies () {
   [[ $DISTRO == arch ]] && has nicotine && has freshclam
@@ -29,6 +31,14 @@ module::install () {
     log '[=] ClamAV signatures'
   else
     sudo freshclam
+  fi
+
+  # clamd refuses to start without signatures, which the step above provides
+  if systemctl is-enabled --quiet "$CLAMD_SERVICE"; then
+    log "[=] $CLAMD_SERVICE"
+  else
+    sudo systemctl enable --now "$CLAMD_SERVICE"
+    log "[+] $CLAMD_SERVICE"
   fi
 }
 

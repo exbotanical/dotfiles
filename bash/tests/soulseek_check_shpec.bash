@@ -18,16 +18,25 @@ export TranscodeBands=$'19000 -104.7\n18000 -103.9\n17000 -102.1\n16000 -49.7\n1
 # embedded cover, fails unless -map 0:a restricts the decode to the audio. They are exported so that the
 # script, executed as its own process, calls them.
 # CLAM_SIGNATURES and FFMPEG_VERSION set the versions they report; CLAM_FLAGS sets the marker word
-# clamscan flags, and FFMPEG_BROKEN=1 makes every decode fail.
+# clamscan and clamdscan flag, CLAMD_UP=1 makes clamdscan answer its ping, and FFMPEG_BROKEN=1 makes
+# every decode fail. clamdscan names its finding Clamd-Test-Signature, so a test can tell it apart.
 clamscan () {
-  local file
+  local file list=${*: -1}
   if [[ $1 == --version ]]; then
     printf "ClamAV 1.5.4/%s/%s\\n" "${CLAM_SIGNATURES:-28194}" "$(date "+%a %b %e 00:00:00 %Y")"
     return 0
   fi
   while IFS= read -r file; do
     if grep -q "${CLAM_FLAGS:-virus}" "$file"; then printf '%s: Eicar-Test-Signature FOUND\n' "$file"; fi
-  done < "${3#--file-list=}"
+  done < "${list#--file-list=}"
+  return 0
+}
+clamdscan () {
+  local file list=${*: -1}
+  [[ $1 == --ping ]] && { [[ -n ${CLAMD_UP:-} ]]; return; }
+  while IFS= read -r file; do
+    if grep -q "${CLAM_FLAGS:-virus}" "$file"; then printf '%s: Clamd-Test-Signature FOUND\n' "$file"; fi
+  done < "${list#--file-list=}"
   return 0
 }
 file () {
@@ -74,7 +83,7 @@ flac () {
   fi
   ! grep -q corrupt "$4"
 }
-export -f clamscan file ffmpeg flac
+export -f clamscan clamdscan file ffmpeg flac
 
 # Writes each given "path:content" argument $@ as a file in TestRoot
 make_files () {
@@ -185,6 +194,15 @@ $d/01.flac: flac: flac -t reports an error"
         printf '[%s]' "$(env $run bash "$Script" "$d" | sed "s|$d/||")"
       done)
       assert equal '[][][][][01.flac: decode: ffmpeg cannot decode the file]' "$result"
+    ti
+
+    it 'scans through clamd when it answers, and through clamscan otherwise'
+      result=$(for run in 'CLAMD_UP=1' 'CLAMD_UP='; do
+        rm -rf "$TestRoot/downloads" "$SOULSEEK_CACHE"
+        make_files downloads/album/01.flac:virus
+        printf '[%s]' "$(env $run bash "$Script" "$TestRoot/downloads/album" 2> /dev/null | sed 's|.*: malware: ||')"
+      done)
+      assert equal '[Clamd-Test-Signature][Eicar-Test-Signature]' "$result"
     ti
 
     it 'reuses a malware result cached under a ClamAV version line by an earlier version of the script'
