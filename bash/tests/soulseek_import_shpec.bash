@@ -4,6 +4,8 @@ export SOULSEEK_CACHE=$TestRoot/cache
 LIB=$TestRoot/Music
 DOWNLOADS=$TestRoot/downloads
 IMPORTS=$TestRoot/imports
+export SOULSEEK_IMPORT_CONFIG=$TestRoot/soulseek-import.yaml SOULSEEK_REPLACED=$TestRoot/replaced
+printf 'import:\n  move: yes\n  duplicate_action: skip\n' > "$SOULSEEK_IMPORT_CONFIG"
 
 source "$RootDir/../../.test/shpec_utils.bash"
 source "$RootDir/../.config/bash/apps/soulseek/scripts/soulseek_import.bash"
@@ -32,15 +34,17 @@ file () {
 
 # A fake beets:
 #   propose  fails a folder named "nomatch", proposes one missing track and no genres for a folder
-#            named "partial", and proposes the genres Minimalism and Classical for a folder named
-#            "one" and Minimalism for the others
-#   import   (beet -c CONFIG import) appends its arguments to IMPORTS, then moves the folder's FLAC
-#            files and cover.jpg (as fetchart does) into the archive unless IMPORT_SKIP is set
-#   modify   appends "modify" and its arguments to IMPORTS
+#            named "partial", proposes the genres Minimalism and Classical for a folder named "one"
+#            and Minimalism for the others, and proposes that a folder named "replacing" replaces
+#            the old-library album 7 in $LIB/Old Artist/replacing
+#   import   (beet -c CONFIG import) appends its arguments to IMPORTS, prefixed by "keep " if CONFIG
+#            sets duplicate_action: keep, then moves the folder's FLAC files and cover.jpg (as
+#            fetchart does) into the archive unless IMPORT_SKIP is set
+#   modify, remove, move  append the command and its arguments to IMPORTS
 #   ls       prints the category and genres values in use and the album's art path
 #            for `ls -a -f`, and otherwise answers from the folders that import created
 beet () {
-  local output folder name status missing note genres
+  local output folder name status missing note genres replace_id replace_folder
   case $1 in
     config) printf 'directory: %s\n' "$LIB" ;;
     propose)
@@ -52,19 +56,22 @@ beet () {
         [[ $name == nomatch ]] && status=fail
         [[ $name == partial ]] && missing=1 note='missing 1 of 3: #3 100% $5 {x}' genres=''
         [[ $name == one ]] && genres='Minimalism; Classical'
+        replace_id='' replace_folder=''
+        [[ $name == replacing ]] && replace_id=7 replace_folder="$LIB/Old Artist/replacing"
         printf '%s\n' "$folder"
-        printf '%s\x1f%s\x1f\x1frel-%s\x1f2\x1f%s\x1f%s\x1fother\x1fmusic_archive/Artist/%s\x1f%s\n' \
-          "$folder" "$status" "$name" "$missing" "$note" "$name" "$genres" >> "$output"
+        printf '%s\x1f%s\x1f\x1frel-%s\x1f2\x1f%s\x1f%s\x1fother\x1fmusic_archive/Artist/%s\x1f%s\x1f%s\x1f%s\n' \
+          "$folder" "$status" "$name" "$missing" "$note" "$name" "$genres" "$replace_id" "$replace_folder" >> "$output"
       done
       ;;
     -c)
       folder=${*: -1}
+      grep -q 'duplicate_action: keep' "$2" && printf 'keep ' >> "$IMPORTS"
       printf '%s\n' "${*:4}" >> "$IMPORTS"
       [[ -n ${IMPORT_SKIP:-} ]] && return 0
       mkdir -p "$LIB/music_archive/Artist/${folder##*/}"
       mv "$folder"/*.flac "$folder/cover.jpg" "$LIB/music_archive/Artist/${folder##*/}/"
       ;;
-    modify) printf 'modify %s\n' "${*:2}" >> "$IMPORTS" ;;
+    modify | remove | move) printf '%s\n' "$*" >> "$IMPORTS" ;;
     ls)
       if [[ $2 == -a && $3 == -f ]]; then
         [[ $4 == '$category' ]] && printf 'noise\nother\n'
@@ -222,6 +229,20 @@ modify -y -a -w -M mb_albumid:=rel-one archive:1 genres!" "$? $(< "$IMPORTS")"
       first=$?
       (main --apply "$DOWNLOADS/one" <<< $'\n\ny\n') > /dev/null 2>&1
       assert equal '1 0' "$first $?"
+    ti
+
+    it 'replaces an old-library album only after the user confirms it, and moves the old folder aside'
+      make_folders replacing
+      mkdir -p "$LIB/Old Artist/replacing"
+      printf 'mp3\n' > "$LIB/Old Artist/replacing/01.mp3"
+      (main "$DOWNLOADS/replacing") > /dev/null
+      (main --apply "$DOWNLOADS/replacing" <<< $'n\n') > /dev/null 2>&1
+      refused="$? $(< "$IMPORTS")|$(find "$LIB/Old Artist" "$DOWNLOADS" -name 01.mp3 -o -name 01.flac | wc -l)"
+      (main --apply "$DOWNLOADS/replacing" <<< $'y\n\n\n') > /dev/null 2>&1
+      assert equal "0 |2|0 keep --quiet --search-id rel-replacing --set archive=1 --set category=other --set missing=0 --set genres=Minimalism $DOWNLOADS/replacing
+remove -a -f id:7
+move -a mb_albumid:=rel-replacing archive:1|$SOULSEEK_REPLACED/Old Artist/replacing/01.mp3|1" \
+        "$refused|$? $(< "$IMPORTS")|$(find "$SOULSEEK_REPLACED" -name 01.mp3)|$(wc -l < "$SOULSEEK_REPLACED/REPLACED.log")"
     ti
 
     it 'exits 2 on --id with several folders or with --apply, an unknown option, or no folder'

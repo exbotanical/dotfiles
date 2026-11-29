@@ -32,6 +32,8 @@ SEPARATOR = "\x1f"
 RECORD_FIELDS = [
     "folder", "status", "reason", "release_id", "tracks", "missing", "missing_note", "category",
     "destination", "genres",
+    # TEMPORARY (old-library replacement, see old_library_duplicate)
+    "replace_id", "replace_folder",
 ]
 # beets formats a multi-value field such as genres by joining its values with this delimiter
 GENRE_DELIMITER = "; "
@@ -126,9 +128,10 @@ def destinations(scratch, match):
     )
 
 
-def failure(lib, match, forced):
+def failure(lib, match, forced, replaced=None):
     """Returns why the folder cannot be imported with the given match, or an empty string. The
-    given flag forced is true if --id named the release, which waives the similarity threshold."""
+    given flag forced is true if --id named the release, which waives the similarity threshold.
+    The given album replaced, if any, is not counted as the release already in the library."""
     # beets' distance is 0 for a perfect match and 1 for none; similarity is 1 - distance
     threshold = config["match"]["medium_rec_thresh"].as_number()
     if not forced and match.distance > threshold:
@@ -137,12 +140,41 @@ def failure(lib, match, forced):
         return f"{len(match.extra_items)} files match no track of the release"
     # Discogs releases also store their release ID in mb_albumid
     existing = lib.albums(MatchQuery("mb_albumid", match.info.album_id)).get()
-    if existing is not None:
+    if existing is not None and not same_album(existing, replaced):
         return f"the release is already in the library at {displayable_path(existing.item_dir())}"
     duplicate = lib.albums(release_album(lib, match.info).duplicates_query(duplicate_keys())).get()
-    if duplicate is not None:
+    if duplicate is not None and not same_album(duplicate, replaced):
         return f"beets would skip it as a duplicate of {displayable_path(duplicate.item_dir())}"
     return ""
+
+
+# TEMPORARY (old-library replacement). While the albums in ~/Music sans archive=1 (the old library)
+# are replaced with FLAC releases, a folder whose release or duplicate is one old-library album
+# proposes to replace said album instead of failing. Delete this block, the record fields
+# replace_id and replace_folder, and the lines marked TEMPORARY once the replacement is done.
+
+
+def old_library_duplicate(lib, match):
+    """Returns the one library album that blocks the import of the given match (the same release,
+    or a duplicate per duplicate_keys), provided it is an old-library album whose tracks all lie in
+    one folder in the library. Returns None in every other case, which leaves failure to report the
+    duplicate."""
+    blocking = {album.id: album for album in lib.albums(MatchQuery("mb_albumid", match.info.album_id))}
+    for album in lib.albums(release_album(lib, match.info).duplicates_query(duplicate_keys())):
+        blocking[album.id] = album
+    if len(blocking) != 1:
+        return None
+    (album,) = blocking.values()
+    folders = {os.path.dirname(item.path) for item in album.items()}
+    library = os.path.join(lib.directory, b"")
+    if album.get(ARCHIVE_FIELD) or len(folders) != 1 or not folders.pop().startswith(library):
+        return None
+    return album
+
+
+def same_album(album, other):
+    """Returns whether the given albums are one library album; other may be None."""
+    return other is not None and album.id == other.id
 
 
 def duplicate_keys():
@@ -200,11 +232,21 @@ class Proposal:
         self.lines.extend(f"  other     {candidate_text(m)}" for m in proposal.candidates[1:1 + ALTERNATIVES])
         album = release_album(lib, info)
         self.duplicate_values = tuple(str(album.get(key)) for key in duplicate_keys())
-        reason = failure(lib, best, forced)
+        replaced = old_library_duplicate(lib, best)  # TEMPORARY (old-library replacement)
+        reason = failure(lib, best, forced, replaced)
         if reason:
             return self.fail(reason)
+        if replaced is not None:  # TEMPORARY (old-library replacement)
+            self.propose_replacement(replaced)
         self.record["status"] = "ok"
         return self
+
+    def propose_replacement(self, replaced):
+        """TEMPORARY (old-library replacement): records the given old-library album as the one
+        that --apply replaces after asking."""
+        folder = displayable_path(replaced.item_dir())
+        self.record |= {"replace_id": replaced.id, "replace_folder": folder}
+        self.lines.append(f"  replace   {folder} (old library; --apply asks first)")
 
 
 def candidate_text(match):

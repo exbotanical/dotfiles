@@ -19,8 +19,8 @@ readonly WARNING_SUFFIX=' (warning)'
 # soulseek_check's line for a file that is neither audio nor artwork; such a file does not fail a
 # folder, because beets imports only the audio and the image, and --apply asks before deleting it
 readonly TYPE_FAILURE=': type: neither audio nor artwork'
-# A record of the current RECORD_FIELDS of `beet propose` contains 9 separators (10 fields)
-readonly RECORD_SEPARATORS=9
+# A record of the current RECORD_FIELDS of `beet propose` contains 11 separators (12 fields)
+readonly RECORD_SEPARATORS=11
 # The audio extensions of beet propose's audio_items, space-delimited with a space at each end
 readonly AUDIO_EXTENSIONS=' aac aif aiff alac ape flac m4a m4p mp3 mp4 mpc ogg opus wav wma wv '
 
@@ -111,7 +111,7 @@ read_record () {
   record_=([folder]=${values[0]:-} [status]=${values[1]:-} [reason]=${values[2]:-}
     [release_id]=${values[3]:-} [tracks]=${values[4]:-} [missing]=${values[5]:-0}
     [missing_note]=${values[6]:-} [category]=${values[7]:-} [destination]=${values[8]:-}
-    [genres]=${values[9]:-})
+    [genres]=${values[9]:-} [replace_id]=${values[10]:-} [replace_folder]=${values[11]:-})
 }
 
 # Saves the given record line $1 and the manifest of its folder if the folder passed, and removes
@@ -297,7 +297,8 @@ import_album () {
 
   # 1. Import with the proposed release. The overlay IMPORT_CONFIG accepts said release at any
   # distance.
-  beet -c "$IMPORT_CONFIG" import --quiet --search-id "$id" "${fields[@]}" "${album_[folder]}" >&2 \
+  # TEMPORARY (old-library replacement): REPLACEMENT_CONFIG overrides IMPORT_CONFIG
+  beet -c "${REPLACEMENT_CONFIG:-$IMPORT_CONFIG}" import --quiet --search-id "$id" "${fields[@]}" "${album_[folder]}" >&2 \
     || die "beet import failed for ${album_[folder]}"
 
   # 2. Confirm the import. A quiet beet import that skips an album exits 0, so the library itself
@@ -419,9 +420,63 @@ finish_download () {
   rm -r -- "$folder" || die "deleting $folder failed"
 }
 
+# TEMPORARY (old-library replacement) {{{
+# While the albums in ~/Music sans archive=1 (the old library) are replaced with FLAC releases,
+# `beet propose` marks a folder whose release or duplicate is one old-library album with that
+# album's ID and folder (the record fields replace_id and replace_folder). --apply then warns and
+# asks; on yes, beets imports the new album beside the old one, and only after the import is
+# confirmed does retire_old_album remove the old album from the library and move its folder to
+# REPLACED_DIR. Delete this block and the lines marked TEMPORARY once the replacement is done.
+readonly REPLACED_DIR=${SOULSEEK_REPLACED:-$HOME/music_uncategorized/replaced}
+
+# Warns that the album of the record whose name is the given $1 replaces an old-library album, and
+# succeeds if the user confirms.
+confirm_replacement () {
+  local -n replacing_=$1
+  printf '  WARNING: this replaces the old-library album in %s\n' "${replacing_[replace_folder]}" >&2
+  ask_yes '  replace it?'
+}
+
+# Prints the path of a copy of IMPORT_CONFIG, in the given folder $1, whose duplicate_action is keep,
+# so that beet import adds the new album beside the old one instead of skipping it.
+replacement_config () {
+  local copy=$1/replacement.yaml
+  sed 's/^\( *duplicate_action:\) skip$/\1 keep/' "$IMPORT_CONFIG" > "$copy" || die 'copying the import config failed'
+  grep -q '^ *duplicate_action: keep$' "$copy" || die "no duplicate_action: skip line in $IMPORT_CONFIG"
+  printf '%s\n' "$copy"
+}
+
+# Removes the old-library album that the record whose name is the given $1 replaces from the
+# library sans deleting its files, moves its folder from the given library folder $2 into
+# REPLACED_DIR, and logs both. beets then moves the new album, whose folder name %aunique{} had
+# disambiguated from the old album's, to its plain name. Prints the new album's folder.
+retire_old_album () {
+  local -n retiring_=$1
+  local library=$2 id=${retiring_[release_id]} old=${retiring_[replace_folder]} target imported
+  # 1. Remove the old album from the database; without -d its files stay where they are.
+  beet remove -a -f "id:${retiring_[replace_id]}" >&2 || die "removing the old album in $old failed"
+  # 2. Move the old folder, unless another library item still lies in it.
+  # shellcheck disable=SC2016 # $id is a beets template field
+  if [[ -n $(beet ls -f '$id' "path:$old") ]]; then
+    printf 'soulseek_import: left %s in place, because other library tracks lie in it\n' "$old" >&2
+  elif [[ -d $old ]]; then
+    target=$(free_path "$REPLACED_DIR/${old#"$library"/}")
+    mkdir -p -- "${target%/*}" || die "creating ${target%/*} failed"
+    mv -n -- "$old" "$target" || die "moving $old failed"
+    printf '%s\t%s\t%s\n' "$(date -Is)" "$old" "$target" >> "$REPLACED_DIR/REPLACED.log"
+    printf '  replaced: %s moved to %s\n' "$old" "$target" >&2
+  fi
+  # 3. Move the new album to the folder name it gets without the old album beside it.
+  beet move -a "mb_albumid:=$id" archive:1 >&2 || die 'beet move failed'
+  imported=$(beet ls -a -p "mb_albumid:=$id" archive:1) || die 'beet ls failed'
+  printf '%s\n' "$imported"
+}
+# }}}
+
 # Imports every folder of FOLDERS as proposed; the given arguments $@ are passed to soulseek_check.
 apply () {
-  local folder line library imported art categories_in_use genres_in_use i
+  local folder line library imported art categories_in_use genres_in_use i replacement_dir=''
+  local REPLACEMENT_CONFIG # TEMPORARY (old-library replacement)
   local -a check_args=("$@") records=() categories=() genres=()
   local -A record FAILED=()
 
@@ -449,6 +504,11 @@ apply () {
       categories[i]=''
       continue
     fi
+    # TEMPORARY (old-library replacement): a refused replacement skips the album
+    if [[ -n ${record[replace_id]} ]] && ! confirm_replacement record; then
+      categories[i]=''
+      continue
+    fi
     categories[i]=$(ask_value category "${record[category]}" "$categories_in_use")
     genres[i]=$(ask_genres "${record[genres]}" "$genres_in_use")
   done
@@ -463,7 +523,19 @@ apply () {
       continue
     fi
     normalize_images "${record[folder]}"
+    REPLACEMENT_CONFIG='' # TEMPORARY (old-library replacement) {{{
+    if [[ -n ${record[replace_id]} ]]; then
+      if [[ -z $replacement_dir ]]; then
+        replacement_dir=$(mktemp -d) || die 'mktemp failed'
+        # shellcheck disable=SC2064 # $replacement_dir is expanded now, as intended
+        trap "rm -rf -- '$replacement_dir'" EXIT
+      fi
+      REPLACEMENT_CONFIG=$(replacement_config "$replacement_dir") || exit 1
+    fi # }}}
     imported=$(import_album record "${categories[i]}" "${genres[i]}" "$library") || exit 1
+    if [[ -n ${record[replace_id]} ]]; then # TEMPORARY (old-library replacement)
+      imported=$(retire_old_album record "$library") || exit 1
+    fi
     # `{,.files}` expands to the proposal file and its manifest
     rm -f -- "$(proposal_file "${record[folder]}")"{,.files}
     printf 'soulseek_import: imported %s\n' "$imported"
