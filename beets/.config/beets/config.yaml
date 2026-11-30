@@ -1,5 +1,5 @@
 # An import records matches in the database only; write, copy, and move stay off unless an
-# overlay (intake.yaml or soulseek-import.yaml, passed via beet -c) turns them on.
+# overlay (intake.yaml, passed via beet -c) turns them on.
 # secrets.yaml is not in the repository and contains the Discogs token:
 #   discogs:
 #     user_token: "..."
@@ -13,7 +13,7 @@ import:
   copy: no
   move: no
   quiet_fallback: skip
-# beets uses the first rule whose query matches, so the archive rules precede comp. soulseek_import
+# beets uses the first rule whose query matches, so the archive rules precede comp. beets-manager
 # sets archive=1 on the albums it adds; this ensures said albums stay in the music_archive folder
 # whenever beets moves files.
 paths:
@@ -22,7 +22,7 @@ paths:
   default: $albumartist/$album%aunique{}%if{$year, ($year)}/$track $title
   singleton: Non-Album/$artist/$title
   comp: Various Artists/$album%aunique{}%if{$year, ($year)}/$track $title
-plugins: musicbrainz mbsync discogs chroma types fetchart inline candidates proposal
+plugins: musicbrainz mbsync discogs chroma types fetchart inline candidates
 # position is the release's own track number when it names a side, as vinyl and cassette numbers
 # (A1, B2, C) do, and otherwise the two-digit track number. track_alt is the track number the
 # metadata source prints; it consists of digits alone on a CD or digital release.

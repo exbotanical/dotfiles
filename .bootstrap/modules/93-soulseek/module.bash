@@ -1,5 +1,5 @@
 # Prepares the Soulseek setup: its folders, ClamAV signatures for the batch scan, and the ClamAV
-# daemon that soulseek_check scans through. clamav-freshclam-once.timer, which the clamav package
+# daemon that beets-manager scans through. clamav-freshclam-once.timer, which the clamav package
 # ships, runs freshclam daily and catches up after a missed day; freshclam then has the daemon
 # reload the signatures (NotifyClamd in /etc/clamav/freshclam.conf).
 readonly FOLDERS=(

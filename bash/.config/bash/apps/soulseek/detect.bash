@@ -1,1 +1,0 @@
-type nicotine &> /dev/null

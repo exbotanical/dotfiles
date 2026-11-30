@@ -62,7 +62,8 @@ python-pyacoustid
 uv
 
 # Soulseek: the client, the batch checks, and the VPN.
-# soulseek_import compares file manifests with cmp from diffutils, which the base metapackage omits.
+# install-root.bash compares the installed copies with cmp from diffutils, which the base
+# metapackage omits.
 clamav
 diffutils
 flac
