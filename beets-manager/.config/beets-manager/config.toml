@@ -1,0 +1,6 @@
+# Settings that replace the beets-manager defaults (src/beets_manager/config/defaults.toml in its repository).
+# The Soulseek folders are those that .bootstrap/modules/93-soulseek creates; import proposes the albums in
+# downloads when given no PATH, and no command scans the incomplete downloads in ignore.
+[paths]
+  downloads = '~/Downloads/soulseek/received'
+  ignore = ['~/Downloads/soulseek/incomplete']

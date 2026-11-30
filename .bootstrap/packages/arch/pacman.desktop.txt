@@ -51,11 +51,15 @@ ttf-ubuntu-font-family
 # Icon theme that the Dracula icon theme in x11/.config/theme.env inherits its status icons from
 papirus-icon-theme
 
-# Music library: beets and the dependencies of the discogs and chroma metadata sources
+# Music library: beets, the dependencies of the discogs and chroma metadata sources, exfatprogs, and
+# uv. 94-beets installs beets-manager and pura-manager with uv; pura-manager's card repair runs
+# fsck.exfat from exfatprogs.
 beets
 chromaprint
+exfatprogs
 python-discogs-client
 python-pyacoustid
+uv
 
 # Soulseek: the client, the batch checks, and the VPN.
 # soulseek_import compares file manifests with cmp from diffutils, which the base metapackage omits.
