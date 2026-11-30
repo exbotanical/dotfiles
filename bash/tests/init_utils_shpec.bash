@@ -225,4 +225,70 @@ END
       rm -r "$dir"
     ti
   end_describe
+
+  # The order_by_dependencies example turns word splitting and globbing off, so each setup below
+  # restores them.
+  SetupTempDir='source $InitUtilsLib; utils::splitspace on; utils::globbing on; dir=$(mktemp -d)'
+
+  # make_app $1 [DETECT] [DEPS] creates the app directory $1 with a detect.bash file whose content
+  # is DETECT, and a deps file whose content is DEPS, each only when given.
+  make_app () {
+    mkdir -p "$1"
+    [[ -n ${2:-} ]] && printf '%s\n' "$2" > "$1"/detect.bash
+    [[ -n ${3:-} ]] && printf '%s\n' "$3" > "$1"/deps
+    return 0
+  }
+
+  describe 'install_scripts'
+    alias setup="$SetupTempDir"
+    alias teardown='rm -rf "$dir"'
+
+    it 'copies each file without its extension and skips subdirectories'
+      mkdir -p "$dir"/src/sub "$dir"/bin
+      printf 'a\n' > "$dir"/src/one.bash
+      printf 'b\n' > "$dir"/src/two
+      touch "$dir"/src/sub/three.bash
+      init::install_scripts "$dir"/bin "$dir"/src
+      result=$(cd "$dir"/bin && printf '%s ' * && cat one two)
+      assert equal $'one two a\nb' "$result"
+    ti
+
+    it 'succeeds and copies nothing when the directory does not exist'
+      mkdir "$dir"/bin
+      init::install_scripts "$dir"/bin "$dir"/missing
+      assert equal '0 ' "$? $(ls -A "$dir"/bin)"
+    ti
+  end_describe
+
+  describe 'enabled_apps'
+    alias setup="$SetupTempDir"
+    alias teardown='rm -rf "$dir"'
+
+    it 'prints the apps that load, each after the apps it depends on'
+      make_app "$dir"/on ':'
+      make_app "$dir"/off 'false'
+      make_app "$dir"/bash
+      make_app "$dir"/no_such_command_app
+      make_app "$dir"/dependent ':' 'on'
+      touch "$dir"/file
+      result=$(init::enabled_apps "$dir")
+      assert equal $'bash\non\ndependent' "$result"
+    ti
+  end_describe
+
+  describe 'install_all_scripts'
+    alias setup="$SetupTempDir"
+    alias teardown='rm -rf "$dir"'
+
+    it 'copies the top-level scripts and the scripts of each app that loads'
+      mkdir -p "$dir"/config/scripts "$dir"/bin
+      touch "$dir"/config/scripts/top.bash
+      make_app "$dir"/config/apps/on ':'
+      make_app "$dir"/config/apps/off 'false'
+      mkdir "$dir"/config/apps/{on,off}/scripts
+      touch "$dir"/config/apps/on/scripts/enabled.bash "$dir"/config/apps/off/scripts/disabled.bash
+      init::install_all_scripts "$dir"/bin "$dir"/config
+      assert equal 'enabled top' "$(cd "$dir"/bin && echo *)"
+    ti
+  end_describe
 end_describe

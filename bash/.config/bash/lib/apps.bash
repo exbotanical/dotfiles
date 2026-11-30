@@ -1,11 +1,6 @@
 pushd $RootDir/apps > /dev/null
 
-APP_LIST=$(
-  init::list_dir . \
-    | utils::filter utils::dir? \
-    | utils::filter init::load_app? \
-    | init::order_by_dependencies
-)
+APP_LIST=$(init::enabled_apps .)
 
 # Load app-specific configurations, only if that app exists
 # and meets the predicate conditions for this environment (if any).
@@ -16,7 +11,6 @@ for app in $APP_LIST; do
     init::debug "Loading env and login configs for $app if present"
     init::source? $app/env.bash
     init::source? $app/login.bash
-    init::install_scripts $app/scripts
   }
 
   utils::splitspace on

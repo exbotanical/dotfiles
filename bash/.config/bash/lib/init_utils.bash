@@ -55,19 +55,44 @@ init::source? () {
   utils::file? $1 && source $1
 }
 
-# install_scripts copies each script in the directory $1 to ExecDir, named without its extension
+# install_scripts copies each script in the directory $2 to the directory $1, named without its
+# extension
 init::install_scripts () { (
-  local file name
+  local dest=$1 file name
   utils::globbing on
 
-  for file in "$1"/*; do
+  for file in "$2"/*; do
     [[ -f $file ]] || continue
     init::debug "Loading script $file"
 
     chmod u+x "$file"
     name=${file##*/}
-    rsync -u "$file" "$ExecDir/${name%.*}"
+    rsync -u "$file" "$dest/${name%.*}"
   done
+); }
+
+# install_all_scripts copies the scripts of the bash config directory $2, and those of each app
+# that loads on this host, to the directory $1
+init::install_all_scripts () {
+  local dest=$1 config_dir=$2 app
+
+  init::install_scripts "$dest" "$config_dir/scripts"
+  for app in $(init::enabled_apps "$config_dir/apps"); do
+    init::install_scripts "$dest" "$config_dir/apps/$app/scripts"
+  done
+}
+
+# enabled_apps prints each app in the directory $1 that loads on this host, one per line, with
+# every app after the apps it depends on
+init::enabled_apps () { (
+  cd "$1" || return
+  utils::splitspace off
+  utils::globbing off
+
+  init::list_dir . \
+    | utils::filter utils::dir? \
+    | utils::filter init::load_app? \
+    | init::order_by_dependencies
 ); }
 
 init::load_app? () {
