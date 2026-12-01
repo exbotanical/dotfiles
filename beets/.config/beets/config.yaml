@@ -4,7 +4,7 @@
 #   discogs:
 #     user_token: "..."
 include: [secrets.yaml]
-directory: ~/Music
+directory: ~/archive/music
 library: ~/.local/share/beets/library.db
 pluginpath: [~/.config/beets/plugins]
 import:
@@ -13,15 +13,10 @@ import:
   copy: no
   move: no
   quiet_fallback: skip
-# beets uses the first rule whose query matches, so the archive rules precede comp. beets-manager
-# sets archive=1 on the albums it adds; this ensures said albums stay in the music_archive folder
-# whenever beets moves files.
 paths:
-  'archive:1 comp:true': music_archive/Various Artists/$album%aunique{}%if{$years, ($years)}/$position $title
-  'archive:1': music_archive/$albumartist/$album%aunique{}%if{$years, ($years)}/$position $title
-  default: $albumartist/$album%aunique{}%if{$years, ($years)}/$track $title
+  default: $albumartist/$album%aunique{}%if{$years, ($years)}/$position $title
   singleton: Non-Album/$artist/$title
-  comp: Various Artists/$album%aunique{}%if{$years, ($years)}/$track $title
+  comp: Various Artists/$album%aunique{}%if{$years, ($years)}/$position $title
 # %aunique{} distinguishes the folders of albums that share albumartist and album by appending, in
 # brackets, the value of the first of these album fields that differs between all said albums.
 # beets' default list places year second, which years already prints; we therefore place it last.

@@ -3,3 +3,8 @@
 # Pura's microSD card (`lsblk -o PATH,UUID`); pura-manager writes to no other filesystem.
 [card]
   uuid = '9C33-6BBD'
+
+# directory must equal `directory` in beets/.config/beets/config.yaml. beets stores each item path in its database
+# relative to said directory, and pura-manager resolves those paths against it.
+[library]
+  directory = '~/archive/music'
