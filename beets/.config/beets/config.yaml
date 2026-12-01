@@ -22,6 +22,14 @@ paths:
   default: $albumartist/$album%aunique{}%if{$years, ($years)}/$track $title
   singleton: Non-Album/$artist/$title
   comp: Various Artists/$album%aunique{}%if{$years, ($years)}/$track $title
+# %aunique{} distinguishes the folders of albums that share albumartist and album by appending, in
+# brackets, the value of the first of these album fields that differs between all said albums.
+# beets' default list places year second, which years already prints; we therefore place it last.
+# This ensures the label or catalog number is preferred, and the year is printed twice only when no
+# other field differs: "Delay 1968 [2014] (1981; 2014)". When not even year differs, beets appends
+# the album's id in the library database instead.
+aunique:
+  disambiguators: albumtype label catalognum albumdisambig releasegroupdisambig year
 plugins: musicbrainz mbsync discogs chroma types fetchart inline candidates
 # position is the release's own track number when it names a side, as vinyl and cassette numbers
 # (A1, B2, C) do, and otherwise the two-digit track number. track_alt is the track number the
