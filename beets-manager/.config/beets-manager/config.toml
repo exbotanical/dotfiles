@@ -1,6 +1,8 @@
 # Settings that replace the beets-manager defaults (src/beets_manager/config/defaults.toml in its repository).
-# The Soulseek folders are those that .bootstrap/modules/93-soulseek creates; import proposes the albums in
-# downloads when given no PATH, and no command scans the incomplete downloads in ignore.
+# Nicotine+ saves finished downloads in ~/Downloads/soulseek, partial ones in its incomplete folder, and
+# files that users send in its received folder (the folders .bootstrap/modules/93-soulseek creates).
+# import proposes each album folder in downloads when given no PATH, and no command scans the folders in
+# ignore.
 [paths]
-  downloads = '~/Downloads/soulseek/received'
-  ignore = ['~/Downloads/soulseek/incomplete']
+  downloads = '~/Downloads/soulseek'
+  ignore = ['~/Downloads/soulseek/incomplete', '~/Downloads/soulseek/received']
