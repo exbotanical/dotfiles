@@ -17,17 +17,28 @@ import:
 # sets archive=1 on the albums it adds; this ensures said albums stay in the music_archive folder
 # whenever beets moves files.
 paths:
-  'archive:1 comp:true': music_archive/Various Artists/$album%aunique{}%if{$year, ($year)}/$position $title
-  'archive:1': music_archive/$albumartist/$album%aunique{}%if{$year, ($year)}/$position $title
-  default: $albumartist/$album%aunique{}%if{$year, ($year)}/$track $title
+  'archive:1 comp:true': music_archive/Various Artists/$album%aunique{}%if{$years, ($years)}/$position $title
+  'archive:1': music_archive/$albumartist/$album%aunique{}%if{$years, ($years)}/$position $title
+  default: $albumartist/$album%aunique{}%if{$years, ($years)}/$track $title
   singleton: Non-Album/$artist/$title
-  comp: Various Artists/$album%aunique{}%if{$year, ($year)}/$track $title
+  comp: Various Artists/$album%aunique{}%if{$years, ($years)}/$track $title
 plugins: musicbrainz mbsync discogs chroma types fetchart inline candidates
 # position is the release's own track number when it names a side, as vinyl and cassette numbers
 # (A1, B2, C) do, and otherwise the two-digit track number. track_alt is the track number the
 # metadata source prints; it consists of digits alone on a CD or digital release.
 item_fields:
   position: track_alt if track_alt and not track_alt.isdigit() else f"{track:02d}"
+# years is the year of the first release of the album, followed by the year of this edition when
+# the two differ: "1981" or "1981; 2014". original_year is the first release year per the
+# MusicBrainz release group or the Discogs master; year is the edition's own. beets stores 0 for an
+# unknown year; years therefore consists of the known year alone when only one is known, and is
+# empty when neither is. We define years per album because $year in a path resolves to the album's
+# value; every track of an album is therefore moved into one folder.
+album_fields:
+  years: |
+    if original_year and year and original_year != year:
+        return f"{original_year}; {year}"
+    return str(year or original_year or "")
 # fetchart moves an image from the folder being imported into the album folder as cover.<ext>.
 # Only the filesystem source is enabled, so no image is downloaded, and none is embedded in the
 # audio files.
