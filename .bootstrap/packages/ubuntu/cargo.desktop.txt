@@ -1,2 +1,6 @@
 # Ubuntu's alacritty package is older than the 0.17 the alacritty config targets.
 alacritty
+
+# Ubuntu does not package uv, which the Python projects in ~/repositories/personal develop and test
+# with; the Arch pacman list installs it there.
+uv
