@@ -9,8 +9,11 @@
 # pacman list installs) is outside the beets version range in its pyproject.toml. `beets-manager doctor` prints
 # both beets versions and said range. pura-manager's `doctor` prints the `sudo fsck.exfat -y` repair, from the
 # exfatprogs package, for card names the player writes.
+# Each run then writes the output of `<cli> completion` to COMPLETIONS_DIR/<cli>, the user directory from which
+# bash-completion loads the completion of <cli> on its first TAB when BASH_COMPLETION_USER_DIR is unset.
 readonly CLIS=(beets-manager pura-manager)
 readonly URL_BASE=https://github.com/exbotanical
+readonly COMPLETIONS_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions
 
 # uv executes git to clone each git+https source.
 module::applies () {
@@ -19,15 +22,32 @@ module::applies () {
 
 module::install () {
   local cli version
+  work=
+  trap 'rm -f "${work:-}"' EXIT
+
   for cli in "${CLIS[@]}"; do
     uv tool install --python 3.14 --reinstall "git+$URL_BASE/$cli" || die "[!] uv tool install $cli failed"
     # `uv tool list` prints the line "<cli> v<version>" for each installed CLI
     version=$(uv tool list | grep "^$cli v") || die "[!] uv tool list does not list $cli"
     log "[+] $version"
+    install_completion "$cli"
   done
 }
 
 # Install fetches the commit at the HEAD of each repository on every run, so there is no pin to compare.
 module::outdated () {
   :
+}
+
+# Writes the bash completion script that CLI $1 prints to COMPLETIONS_DIR/$1.
+install_completion () {
+  local cli=$1
+
+  # Writes beside the destination so that the final mv is a rename, and an interrupted run
+  # leaves no partial script for bash-completion to load.
+  mkdir -p "$COMPLETIONS_DIR"
+  work=$(mktemp "$COMPLETIONS_DIR/.$cli.XXXXXX")
+  "$cli" completion > "$work" || die "[!] $cli completion failed"
+  mv "$work" "$COMPLETIONS_DIR/$cli"
+  log "[+] $cli bash completion"
 }
