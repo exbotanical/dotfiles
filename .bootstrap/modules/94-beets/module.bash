@@ -48,6 +48,15 @@ install_completion () {
   mkdir -p "$COMPLETIONS_DIR"
   work=$(mktemp "$COMPLETIONS_DIR/.$cli.XXXXXX")
   "$cli" completion > "$work" || die "[!] $cli completion failed"
+  # cyclopts, through 5.7.2, completes a path with the unquoted COMPREPLY=( $(compgen -f -- "${cur}") ),
+  # which splits each name at its spaces, and never sets -o filenames, so bash neither escapes the
+  # inserted name nor appends / to a folder. Until cyclopts fixes that, read one name per line and set
+  # the option; the check fails the run if a cyclopts release changes the line this replaces.
+  sed -i -E 's/COMPREPLY=\( \$\(compgen (-[fd]) -- "\$\{cur\}"\) \)/mapfile -t COMPREPLY < <(compgen \1 -- "${cur}"); compopt -o filenames/' "$work" \
+    || die "[!] patching the $cli completion failed"
+  if grep -qF 'COMPREPLY=( $(compgen' "$work"; then
+    die "[!] $cli completion has a path line that the compgen patch does not match"
+  fi
   mv "$work" "$COMPLETIONS_DIR/$cli"
   log "[+] $cli bash completion"
 }
