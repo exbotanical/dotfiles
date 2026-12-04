@@ -26,17 +26,18 @@ merge_resources () {
 
 # Initialize X programs
 init () {
+  # User resources, themes, and session environment, shared with display manager logins.
+  if [ -f "$HOME/.xprofile" ]; then
+    . "$HOME/.xprofile"
+  fi
+
+  # Sourced after ~/.xprofile, so that the programs these scripts start inherit its exports.
   if [ -d /etc/X11/xinit/xinitrc.d ]; then
     for f in /etc/X11/xinit/xinitrc.d/?*.sh; do
       [ -x "$f" ] && . "$f"
     done
 
     unset f
-  fi
-
-  # User resources, themes, and session environment, shared with display manager logins.
-  if [ -f "$HOME/.xprofile" ]; then
-    . "$HOME/.xprofile"
   fi
 
   exec i3
