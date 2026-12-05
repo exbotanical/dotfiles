@@ -49,13 +49,22 @@ install_completion () {
   work=$(mktemp "$COMPLETIONS_DIR/.$cli.XXXXXX")
   "$cli" completion > "$work" || die "[!] $cli completion failed"
   # cyclopts, through 5.7.2, completes a path with the unquoted COMPREPLY=( $(compgen -f -- "${cur}") ),
-  # which splits each name at its spaces, and never sets -o filenames, so bash neither escapes the
-  # inserted name nor appends / to a folder. Until cyclopts fixes that, read one name per line and set
-  # the option; the check fails the run if a cyclopts release changes the line this replaces.
-  sed -i -E 's/COMPREPLY=\( \$\(compgen (-[fd]) -- "\$\{cur\}"\) \)/mapfile -t COMPREPLY < <(compgen \1 -- "${cur}"); compopt -o filenames/' "$work" \
+  # which splits each name at its spaces, and registers its function with no -o option, so an argument
+  # that it does not complete offers nothing. Until cyclopts fixes that, register with -o bashdefault
+  # -o default and leave each file argument empty, so that bash completes it as bash-completion's
+  # _comp_complete_minimal does for a command without a completion. A folder argument reads one name
+  # per line and turns the fallback off, which would offer files. The checks fail the run if a
+  # cyclopts release changes a line this replaces.
+  sed -i -E \
+    -e 's/COMPREPLY=\( \$\(compgen -f -- "\$\{cur\}"\) \)/COMPREPLY=()/' \
+    -e 's/COMPREPLY=\( \$\(compgen -d -- "\$\{cur\}"\) \)/mapfile -t COMPREPLY < <(compgen -d -- "${cur}"); compopt -o filenames +o bashdefault +o default/' \
+    -e 's/^complete -F /complete -o bashdefault -o default -F /' "$work" \
     || die "[!] patching the $cli completion failed"
   if grep -qF 'COMPREPLY=( $(compgen' "$work"; then
     die "[!] $cli completion has a path line that the compgen patch does not match"
+  fi
+  if ! grep -q '^complete -o bashdefault -o default -F ' "$work"; then
+    die "[!] $cli completion has no complete -F line for the patch to extend"
   fi
   mv "$work" "$COMPLETIONS_DIR/$cli"
   log "[+] $cli bash completion"
