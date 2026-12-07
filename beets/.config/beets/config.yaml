@@ -6,7 +6,6 @@
 include: [secrets.yaml]
 directory: ~/archive/music
 library: ~/.local/share/beets/library.db
-pluginpath: [~/.config/beets/plugins]
 import:
   languages: en
   write: no
@@ -25,7 +24,7 @@ paths:
 # the album's id in the library database instead.
 aunique:
   disambiguators: albumtype label catalognum albumdisambig releasegroupdisambig year
-plugins: musicbrainz mbsync discogs chroma types fetchart inline candidates mpdstats
+plugins: musicbrainz mbsync discogs chroma types fetchart inline mpdstats
 # mpdstats records the play_count, skip_count, last_played, and rating of each track that MPD
 # plays; the beets-mpdstats user unit runs `beet mpdstats`. MPD listens on the loopback address
 # alone (mpd/.config/mpd/mpd.conf).

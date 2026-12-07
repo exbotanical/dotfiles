@@ -9,4 +9,4 @@
 # The defaults, plus mpdstats: its python-mpd2 dependency is a system package, which the
 # beets-manager tool environment lacks.
 [beets]
-  disabled_plugins = ['chroma', 'proposal', 'candidates', 'mpdstats']
+  disabled_plugins = ['chroma', 'mpdstats']

@@ -15,4 +15,3 @@ haskell/.ghc/ghci_history
 # beets writes these in its configuration folder; secrets.yaml contains the Discogs token
 beets/.config/beets/secrets.yaml
 beets/.config/beets/state.pickle
-beets/.config/beets/plugins/__pycache__
