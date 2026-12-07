@@ -65,9 +65,12 @@ set $WS_10       "10"
 # 03-workspaces.conf   - Workspace definitions and assignments
 # 04-autostart.conf    - Applications that start with i3
 # 05-window-rules.conf - Window-specific rules and behaviors
+# machines/<name>.conf - The workspaces of the machine that ~/.config/machine names, if any
 
 include config.d/01-appearance.conf
 include config.d/02-keybindings.conf
 include config.d/03-workspaces.conf
 include config.d/04-autostart.conf
 include config.d/05-window-rules.conf
+# i3 skips an include whose file does not exist.
+include machines/`cat ~/.config/machine`.conf
