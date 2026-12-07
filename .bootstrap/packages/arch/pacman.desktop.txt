@@ -61,6 +61,15 @@ python-discogs-client
 python-pyacoustid
 uv
 
+# Music player: MPD plays the beets library, rmpc is its client and draws album art with
+# ueberzugpp, mpd-mpris exposes MPD to playerctl and thus the eww bar, and the beets mpdstats
+# plugin talks to MPD through python-mpd2.
+mpd
+mpd-mpris
+python-mpd2
+rmpc
+ueberzugpp
+
 # Soulseek: the client, the batch checks, and the VPN.
 # install-root.bash compares the installed copies with cmp from diffutils, which the base
 # metapackage omits.

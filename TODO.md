@@ -18,6 +18,9 @@
 - [ ] fix eww popups on X
 - [ ] xdg settings
 - [ ] thunar settings
+- [ ] write each beets album's `category` into the `grouping` tag of its files, so MPD clients can browse by category
+  - 90 tracks have other `grouping` values (New Age, Album, Albums, ...) that the write replaces
+  - the write rewrites every file, so the next `pura-manager sync` copies the whole library to the card again
 - [ ] seed the arch and al2023 bootstrap package lists, then prune each to the packages the dotfiles use
   - arch: `pacman -Qqen` into `.bootstrap/packages/arch/pacman.{base,desktop}.txt`, `pacman -Qqem` into `.bootstrap/packages/arch/aur.desktop.txt`
   - al2023: `dnf repoquery --userinstalled --qf '%{name}'` into `.bootstrap/packages/al2023/dnf.base.txt`

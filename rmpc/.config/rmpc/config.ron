@@ -1,0 +1,13 @@
+#![enable(implicit_some)]
+#![enable(unwrap_newtypes)]
+#![enable(unwrap_variant_newtypes)]
+// Settings that replace the rmpc defaults; `rmpc config` prints every default. rmpc connects to
+// its default address, 127.0.0.1:6600, where mpd/.config/mpd/mpd.conf has MPD listen.
+// Alacritty has no terminal image protocol, so ueberzugpp draws the album art on X11.
+// The default theme names terminal colors, which the Dracula palette of
+// alacritty/.config/alacritty/rmpc.toml sets.
+(
+    album_art: (
+        method: UeberzugX11,
+    ),
+)

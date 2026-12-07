@@ -1,14 +1,21 @@
 #!/usr/bin/env bash
-# Prints the current media track as one JSON line on every playerctl metadata change. Covers given
-# as https URLs are downloaded once into COVERS_DIR; the two dominant colors of each new cover
-# theme the music window.
+# Prints the shown media track as one JSON line on every playerctl metadata change of any player.
+# The track shown is chosen by shown_player, and "player" names its player instance for playerctl -p.
+# Covers given as https URLs are downloaded once into COVERS_DIR; the two dominant colors of each
+# new cover theme the music window.
 # Usage: music
 set -euo pipefail
 
 readonly COVERS_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/eww_covers"
 readonly SEP=$'\x1f'
-readonly FORMAT="{{title}}${SEP}{{artist}}${SEP}{{status}}${SEP}{{position}}${SEP}{{mpris:length}}${SEP}{{mpris:artUrl}}${SEP}{{xesam:url}}"
+readonly FORMAT="{{playerInstance}}${SEP}{{title}}${SEP}{{artist}}${SEP}{{status}}${SEP}{{position}}${SEP}{{mpris:length}}${SEP}{{mpris:artUrl}}${SEP}{{xesam:url}}"
 readonly DEFAULT_COLORS=('#1e1e2e' '#28283d')
+# mpd-mpris, the MPRIS bridge of MPD, registers this player name.
+readonly PREFERRED_PLAYER=mpd
+
+# The latest event line of each player instance, and the instances from least to most recently changed.
+declare -A EVENTS=()
+declare -a RECENT=()
 # ImageMagick 7 (Arch) deprecates convert in favor of magick; ImageMagick 6 (Ubuntu) has only convert.
 if command -v magick > /dev/null; then
   readonly CONVERT=(magick)
@@ -54,11 +61,87 @@ cover_colors () {
   "${CONVERT[@]}" "$1" -colors 2 -format '%c' histogram:info: | awk '{ print $3 }'
 }
 
+# Records event line $1 as the latest of the player instance in its first field. A line without one
+# follows a player that exits, and every event drops the instances that playerctl no longer lists.
+record_event () {
+  local line=$1 player=${1%%"$SEP"*} other
+  local -a kept=()
+
+  if [[ -n $player ]]; then
+    EVENTS[$player]=$line
+    for other in "${RECENT[@]}"; do
+      [[ $other == "$player" ]] || kept+=("$other")
+    done
+    RECENT=("${kept[@]}" "$player")
+  fi
+  drop_exited
+}
+
+drop_exited () {
+  local player
+  local -A live=()
+  local -a kept=()
+
+  while IFS= read -r player; do
+    live[$player]=1
+  done < <(playerctl -l 2> /dev/null)
+
+  for player in "${RECENT[@]}"; do
+    if [[ -n ${live[$player]:-} ]]; then
+      kept+=("$player")
+    else
+      unset 'EVENTS[$player]'
+    fi
+  done
+  RECENT=("${kept[@]}")
+}
+
+# Prints the status field of the latest event of player instance $1.
+status_of () {
+  local -a fields
+  IFS="$SEP" read -r -a fields <<< "${EVENTS[$1]}"
+  printf '%s' "${fields[3]:-}"
+}
+
+# Prints the player instance whose track to show: PREFERRED_PLAYER while it plays, else the player
+# that most recently changed among those that play, else PREFERRED_PLAYER, else the player that
+# most recently changed. Prints nothing when no player runs.
+shown_player () {
+  local player preferred='' i
+  for player in "${RECENT[@]}"; do
+    [[ $player == "$PREFERRED_PLAYER" || $player == "$PREFERRED_PLAYER".* ]] || continue
+    if [[ $(status_of "$player") == Playing ]]; then
+      printf '%s' "$player"
+      return 0
+    fi
+    preferred=$player
+  done
+
+  for ((i = ${#RECENT[@]} - 1; i >= 0; i--)); do
+    if [[ $(status_of "${RECENT[i]}") == Playing ]]; then
+      printf '%s' "${RECENT[i]}"
+      return 0
+    fi
+  done
+
+  if [[ -n $preferred ]]; then
+    printf '%s' "$preferred"
+  elif ((${#RECENT[@]} > 0)); then
+    printf '%s' "${RECENT[-1]}"
+  fi
+}
+
 main () {
   mkdir -p "$COVERS_DIR"
-  local prev_id='' colors=("${DEFAULT_COLORS[@]}")
+  local line shown prev_id='' colors=("${DEFAULT_COLORS[@]}")
+  local player title artist status position length cover id
 
-  playerctl -F metadata -f "$FORMAT" 2> /dev/null | while IFS="$SEP" read -r title artist status position length cover id; do
+  playerctl -a -F metadata -f "$FORMAT" 2> /dev/null | while IFS= read -r line; do
+    record_event "$line"
+    shown=$(shown_player)
+    line=''
+    [[ -z $shown ]] || line=${EVENTS[$shown]}
+    IFS="$SEP" read -r player title artist status position length cover id <<< "$line" || true
     cover=$(cover_path "$cover")
     # Some players emit events without artUrl or url, so colors change only with the track.
     if [[ -n $id && $id != "$prev_id" ]]; then
@@ -71,6 +154,7 @@ main () {
     fi
 
     jq -nc \
+      --arg player "$player" \
       --arg title "$title" \
       --arg artist "$artist" \
       --arg playing "$status" \
@@ -82,6 +166,7 @@ main () {
       --arg color1 "${colors[0]}" \
       --arg color2 "${colors[1]:-${colors[0]}}" '
       {
+        player: $player,
         title: $title,
         artist: $artist,
         playing: ($playing == "Playing"),

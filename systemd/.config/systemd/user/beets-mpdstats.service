@@ -1,0 +1,18 @@
+[Unit]
+Description=beets mpdstats - record the tracks that MPD plays in the beets library
+Documentation=https://beets.readthedocs.io/en/stable/plugins/mpdstats.html
+Wants=mpd.service
+After=mpd.service
+
+[Service]
+# mpdstats exits with an error after 10 failed reconnects, 5 seconds apart.
+ExecStart=/usr/bin/beet mpdstats
+Restart=on-failure
+RestartSec=30
+
+# Hardening
+SystemCallArchitectures=native
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

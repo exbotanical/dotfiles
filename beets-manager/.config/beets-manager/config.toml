@@ -5,3 +5,8 @@
 # no command takes the folders in ignore.
 [paths]
   ignore = ['~/Downloads/soulseek/incomplete', '~/Downloads/soulseek/received']
+
+# The defaults, plus mpdstats: its python-mpd2 dependency is a system package, which the
+# beets-manager tool environment lacks.
+[beets]
+  disabled_plugins = ['chroma', 'proposal', 'candidates', 'mpdstats']

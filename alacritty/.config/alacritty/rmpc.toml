@@ -1,0 +1,7 @@
+# The alacritty config of the rmpc window: the main config with the Dracula palette, which rmpc's
+# default theme takes its colors from. Alacritty loads the imports in order, then this file.
+[general]
+  import = [
+    '~/.config/alacritty/alacritty.toml',
+    '~/.config/alacritty/themes/dracula.toml'
+  ]

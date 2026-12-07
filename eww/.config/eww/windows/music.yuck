@@ -7,9 +7,9 @@
       (label :class "music-title" :wrap true :text {music.title})
       (label :class "music-artist" :wrap true :text {music.artist})
       (centerbox :class "music-button-box" :halign "center"
-        (button :class "music-button" :onclick "playerctl previous" "󰒮")
-        (button :class "music-button" :onclick "playerctl play-pause" {music.status})
-        (button :class "music-button" :onclick "playerctl next" "󰒭"))
+        (button :class "music-button" :onclick "playerctl -p '${music.player}' previous" "󰒮")
+        (button :class "music-button" :onclick "playerctl -p '${music.player}' play-pause" {music.status})
+        (button :class "music-button" :onclick "playerctl -p '${music.player}' next" "󰒭"))
       (box :orientation "v"
         (box
           (label :class "music-time" :xalign 0 :text {music.position_time})
@@ -17,7 +17,7 @@
         (box :class "music-bar"
           (scale
             :value {music.position}
-            :onchange "playerctl position $(awk -v p={} -v l=$(playerctl metadata mpris:length) 'BEGIN { print p * l / 100000000 }')"))))))
+            :onchange "playerctl -p '${music.player}' position $(awk -v p={} -v l=$(playerctl -p '${music.player}' metadata mpris:length) 'BEGIN { print p * l / 100000000 }')"))))))
 
 (defwindow music [y]
   :monitor 0

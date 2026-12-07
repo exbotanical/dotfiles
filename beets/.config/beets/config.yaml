@@ -25,7 +25,13 @@ paths:
 # the album's id in the library database instead.
 aunique:
   disambiguators: albumtype label catalognum albumdisambig releasegroupdisambig year
-plugins: musicbrainz mbsync discogs chroma types fetchart inline candidates
+plugins: musicbrainz mbsync discogs chroma types fetchart inline candidates mpdstats
+# mpdstats records the play_count, skip_count, last_played, and rating of each track that MPD
+# plays; the beets-mpdstats user unit runs `beet mpdstats`. MPD listens on the loopback address
+# alone (mpd/.config/mpd/mpd.conf).
+mpd:
+  host: 127.0.0.1
+  port: 6600
 # position is the release's own track number when it names a side, as vinyl and cassette numbers
 # (A1, B2, C) do, and otherwise the two-digit track number. track_alt is the track number the
 # metadata source prints; it consists of digits alone on a CD or digital release.
