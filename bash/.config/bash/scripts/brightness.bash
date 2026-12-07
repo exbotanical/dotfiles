@@ -24,7 +24,13 @@ case "${1:-}" in
     ;;
   down)
     brightnessctl -q set "${BRIGHTNESS_STEP}%-"
-    notify_brightness
+    # The backlight's lowest level still lights the panel, so 0% turns the display off through
+    # DPMS instead; X turns it back on at the next key press or pointer motion.
+    if (($(get_brightness) == 0)); then
+      xset dpms force off
+    else
+      notify_brightness
+    fi
     ;;
   *)
     echo "Usage: $0 [up|down] [step]"

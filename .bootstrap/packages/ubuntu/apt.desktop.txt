@@ -28,6 +28,7 @@ wireplumber
 xclip
 xdg-utils
 xdotool
+x11-xserver-utils
 xsettingsd
 
 # Default handlers that the mime list names, besides codium and pcmanfm above
