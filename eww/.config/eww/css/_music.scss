@@ -17,13 +17,12 @@
   background-size: cover;
   background-repeat: no-repeat;
   border-radius: 8px;
-  margin: 1em;
-  min-height: 170px;
-  min-width: 340px;
+  margin: 1rem;
+  min-height: 400px;
 }
 
 .music-box {
-  margin: 1rem 1rem 1rem 0;
+  margin: 0 1rem 1rem;
 }
 
 .music-title {
@@ -36,9 +35,14 @@
   color: $subtext-bright;
 }
 
-.music-button label {
-  color: $subtext-bright;
-  font-size: $font-xl;
+.music-button {
+  margin: 0 1.5rem;
+
+  label {
+    color: $subtext-bright;
+    font-family: 'FiraCode Nerd Font';
+    font-size: $font-xl;
+  }
 }
 
 .music-time {

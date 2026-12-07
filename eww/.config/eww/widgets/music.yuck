@@ -11,6 +11,6 @@
         (label :limit-width 40 :text {music.title}))
       (revealer :transition "slideright" :reveal music-reveal :duration "350ms"
         (box
-          (button :onclick "playerctl previous" "")
+          (button :onclick "playerctl previous" "󰒮")
           (button :onclick "playerctl play-pause" {music.status})
-          (button :onclick "playerctl next" ""))))))
+          (button :onclick "playerctl next" "󰒭"))))))

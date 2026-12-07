@@ -85,7 +85,7 @@ main () {
         title: $title,
         artist: $artist,
         playing: ($playing == "Playing"),
-        status: (if $playing == "Playing" then "" else "" end),
+        status: (if $playing == "Playing" then "󰏤" else "󰐊" end),
         position: (if $position != "" and $length != "" and ($length | tonumber) > 0
                    then ($position | tonumber) / ($length | tonumber) * 100 else 0 end),
         position_time: $position_time,
