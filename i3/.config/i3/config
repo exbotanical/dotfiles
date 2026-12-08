@@ -69,7 +69,7 @@ set $WS_10       "10"
 
 include config.d/01-appearance.conf
 include config.d/02-keybindings.conf
-include config.d/03-workspaces.conf`
+include config.d/03-workspaces.conf
 include config.d/04-autostart.conf
 include config.d/05-window-rules.conf
 # i3 skips an include whose file does not exist.

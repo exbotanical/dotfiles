@@ -10,3 +10,9 @@
 # beets-manager tool environment lacks.
 [beets]
   disabled_plugins = ['chroma', 'mpdstats']
+
+# The albums for the FiiO M21. Syncthing sends ~/sync/m21 to the player's card; hard links keep the
+# library's bytes and use no second copy on disk. The rules are in ~/.local/share/beets-manager/share/m21.toml.
+[share.targets.m21]
+  links = 'hardlink'
+  root = '~/sync/m21'
