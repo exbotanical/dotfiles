@@ -16,3 +16,8 @@
 [share.targets.m21]
   links = 'hardlink'
   root = '~/sync/m21'
+
+# A release passes the transcode check with warnings when at most 15% of its lossless files (rounded
+# down) show a lossy-type cutoff; more fail it. The packaged default is 10%.
+[check]
+  transcode_max_share = 0.15
