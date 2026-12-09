@@ -53,8 +53,8 @@ ttf-ubuntu-font-family
 papirus-icon-theme
 
 # Music library: beets, the dependencies of the discogs and chroma metadata sources, exfatprogs, and
-# uv. 94-beets installs beets-manager and pura-manager with uv; pura-manager's card repair runs
-# fsck.exfat from exfatprogs.
+# uv. 94-beets installs beets-manager with uv; exfatprogs provides fsck.exfat and mkfs.exfat for the
+# FiiO M21's exFAT microSD card when it is in a card reader.
 beets
 chromaprint
 exfatprogs

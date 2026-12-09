@@ -1,17 +1,15 @@
 # Installs the CLIs that work on the beets library, each from its repository at URL_BASE/<cli>:
 #   beets-manager  checks Soulseek downloads, imports them into the beets library, and shares library albums
-#   pura-manager   copies library albums onto the microSD card of the Shanling M0 Pura
 # Each run executes `uv tool install --reinstall` per CLI, which installs the commit at the HEAD of its repository
 # into ~/.local/bin from a uv tool environment. Per `uv tool install --help`, --reinstall reinstalls every package
 # in said environment and implies --refresh, which refreshes all of uv's cached data. uv tool install ignores the
 # CLI's uv.lock (astral-sh/uv#5815), so each dependency is the newest version that the CLI's pyproject.toml permits.
 # Each beets-manager command that opens the library exits with code 2 when the system beets (the `beet` that the
 # pacman list installs) is outside the beets version range in its pyproject.toml. `beets-manager doctor` prints
-# both beets versions and said range. pura-manager's `doctor` prints the `sudo fsck.exfat -y` repair, from the
-# exfatprogs package, for card names the player writes.
+# both beets versions and said range.
 # Each run then writes the output of `<cli> completion` to COMPLETIONS_DIR/<cli>, the user directory from which
 # bash-completion loads the completion of <cli> on its first TAB when BASH_COMPLETION_USER_DIR is unset.
-readonly CLIS=(beets-manager pura-manager)
+readonly CLIS=(beets-manager)
 readonly URL_BASE=https://github.com/exbotanical
 readonly COMPLETIONS_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions
 
