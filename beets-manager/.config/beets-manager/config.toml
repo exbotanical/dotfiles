@@ -11,6 +11,11 @@
 [beets]
   disabled_plugins = ['chroma', 'mpdstats']
 
+# The symlinks that Nicotine+ shares; the shared folder in Nicotine+ is this root.
+[share.targets.soulseek]
+  links = 'symlink'
+  root = '~/.local/state/beets-manager/share/soulseek'
+
 # The albums for the FiiO M21. Syncthing sends the root folder to the player's card; hard links keep the
 # library's bytes and use no second copy on disk. The rules are in ~/.local/share/beets-manager/share/m21.toml.
 [share.targets.m21]

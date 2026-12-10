@@ -10,7 +10,6 @@
 readonly FOLDERS=(
   "$HOME/Downloads/soulseek/incomplete"
   "$HOME/Downloads/soulseek/received"
-  "$HOME/Downloads/soulseek-quarantine"
   "$HOME/.local/share/beets/review"
 )
 readonly SIGNATURES_DIR=/var/lib/clamav
