@@ -33,9 +33,12 @@ mpd:
   port: 6600
 # position is the release's own track number when it names a side, as vinyl and cassette numbers
 # (A1, B2, C) do, and otherwise the two-digit track number. track_alt is the track number the
-# metadata source prints; it consists of digits alone on a CD or digital release.
+# metadata source prints; it consists of digits alone on a CD or digital release, and it is absent
+# when the source prints none, as with a release described in a manual sheet.
 item_fields:
-  position: track_alt if track_alt and not track_alt.isdigit() else f"{track:02d}"
+  position: |
+    alt = db_obj.get("track_alt")
+    return alt if alt and not alt.isdigit() else f"{track:02d}"
 # years is the year of the first release of the album, followed by the year of this edition when
 # the two differ: "1981" or "1981; 2014". original_year is the first release year per the
 # MusicBrainz release group or the Discogs master; year is the edition's own. beets stores 0 for an
