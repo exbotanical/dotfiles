@@ -11,11 +11,11 @@
 [beets]
   disabled_plugins = ['chroma', 'mpdstats']
 
-# The albums for the FiiO M21. Syncthing sends ~/sync/m21 to the player's card; hard links keep the
+# The albums for the FiiO M21. Syncthing sends the root folder to the player's card; hard links keep the
 # library's bytes and use no second copy on disk. The rules are in ~/.local/share/beets-manager/share/m21.toml.
 [share.targets.m21]
   links = 'hardlink'
-  root = '~/sync/m21'
+  root = '~/.local/state/beets-manager/share/m21'
 
 # A release passes the transcode check with warnings when at most 15% of its lossless files (rounded
 # down) show a lossy-type cutoff; more fail it. The packaged default is 10%.
