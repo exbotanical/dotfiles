@@ -21,3 +21,7 @@
 # down) show a lossy-type cutoff; more fail it. The packaged default is 10%.
 [check]
   transcode_max_share = 0.15
+
+# The genres that import never proposes, one per line.
+[vocabulary]
+  denied_genres = '~/.config/beets-manager/denied-genres.txt'
