@@ -1,0 +1,4 @@
+Version = "0.1.0"
+Authors = ["Matthew Zito"]
+Name = "Proton VPN Port"
+Description = "Sets the listening port to the port that the Proton VPN app forwards, and reconnects to the server when a session listens on another port. The app writes the port to /run/user/UID/Proton/VPN/forwarded_port while it is connected; the plugin reads that file every 5 seconds and makes no change while the file is empty.\n\nThe plugin makes no change when Nicotine+ was started with --port, because that option replaces the stored port on every connection."
