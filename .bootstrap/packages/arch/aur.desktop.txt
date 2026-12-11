@@ -5,6 +5,7 @@ pandoc-bin
 brave-bin
 eww-git # eww's release truncates labels when the bar is full, which turns workspace dots into ellipses
 i3lock-color
+light
 networkmanager-dmenu-git
 rofi-bluetooth-git
 vscodium-bin

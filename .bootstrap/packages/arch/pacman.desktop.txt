@@ -14,7 +14,6 @@ rofi
 alacritty
 bluez
 bluez-utils
-brightnessctl
 autorandr
 deepin-calculator
 feh
@@ -30,7 +29,6 @@ redshift
 shutter
 xclip
 xdotool
-xorg-xset
 wget
 wireplumber
 xsettingsd

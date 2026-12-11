@@ -105,7 +105,7 @@
         {brightness.icon})
         (scale
           :value {brightness.level}
-        :onchange "brightnessctl -q set {}%")))
+        :onchange "light -S {}")))
 
     ; CPU and Memory Cards - Side by Side
     (box

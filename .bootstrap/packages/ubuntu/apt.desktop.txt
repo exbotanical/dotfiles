@@ -10,11 +10,11 @@ rofi
 autorandr
 bluez
 brave-browser
-brightnessctl
 codium
 deepin-calculator
 feh
 imagemagick
+light
 network-manager
 pavucontrol
 pcmanfm
