@@ -1,0 +1,1 @@
+type beet &> /dev/null

@@ -1,7 +1,7 @@
 RootDir="$(dirname "$(readlink -f $BASH_SOURCE)")"
 
 source "$RootDir/../../.test/shpec_utils.bash"
-source "$RootDir/../.config/bash/scripts/delete_music.bash"
+source "$RootDir/../.config/bash/apps/beets/scripts/delete_music.bash"
 
 # A fake beets library in $dir: library.tsv has one album per line (ID, album artist, title, release
 # type, year, folder under $dir/music), and the tracks of album ID are the files ID-*.flac in its
