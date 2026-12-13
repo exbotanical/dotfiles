@@ -116,9 +116,9 @@ library_ids () {
 describe 'triage_music'
   describe 'fold_rows'
     it 'removes case, Unicode form, punctuation, and spaces from each field'
-      result=$(fold_rows $'Avant-Garde\x1fIf You’re\x1fSTRASSE\x1fＦＯＯ\x1fkölner\x1f!!!')
-      expected=$(fold_rows $'avantgarde\x1fif youre\x1fStraße\x1ffoo\x1fko\u0308lner\x1f')
-      assert equal "$expected" "$result"
+      # \xcc\x88 is U+0308 in UTF-8; bash expands a \u escape only in a UTF-8 locale.
+      result=$(fold_rows $'Avant-Garde\x1fIf You’re\x1fStraße\x1fＦＯＯ\x1fkölner\x1fko\xcc\x88lner\x1f!!!')
+      assert equal $'avantgarde\x1fifyoure\x1fstrasse\x1ffoo\x1fkölner\x1fkölner\x1f' "$result"
     ti
   end_describe
 

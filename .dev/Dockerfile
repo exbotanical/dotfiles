@@ -5,12 +5,12 @@ ARG DISTRO=ubuntu
 FROM ubuntu:24.04 AS base-ubuntu
 RUN apt-get update \
   && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    bash ca-certificates curl git i3-wm jq make nodejs npm rsync socat stow sudo vim \
+    bash ca-certificates curl git i3-wm jq make nodejs npm python3 rsync socat stow sudo vim \
   && rm -rf /var/lib/apt/lists/*
 
 FROM archlinux:latest AS base-arch
 RUN pacman -Syu --noconfirm --needed \
-  bash ca-certificates curl git i3-wm jq make nodejs npm rsync socat stow sudo vim \
+  bash ca-certificates curl git i3-wm jq make nodejs npm python rsync socat stow sudo vim \
   && pacman -Scc --noconfirm
 
 FROM base-${DISTRO} AS common
