@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Records the bootstrap inputs checksum after a successful run, or warns when the inputs differ
-# from the recorded ones, which means bootstrap has packages or modules this machine lacks. The
-# check never fails, and bootstrap.bash skips it for the `make install` it runs itself.
+# Records the bootstrap inputs checksum after a successful run of every module, or warns when the
+# inputs differ from the recorded ones, which means bootstrap has packages or modules this machine
+# lacks. The check never fails, and bootstrap.bash skips it for the `make install` it runs itself.
 #
 # Usage: stamp.bash write|check
 set -euo pipefail

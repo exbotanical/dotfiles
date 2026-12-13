@@ -98,7 +98,10 @@ main () {
     for dir in "${modules[@]}"; do
       install_module "$dir"
     done
-    "$BOOTSTRAP_DIR/stamp.bash" write
+    # A run filtered by ONLY or SKIP leaves the other modules uninstalled.
+    if [[ -z ${ONLY:-}${SKIP:-} ]]; then
+      "$BOOTSTRAP_DIR/stamp.bash" write
+    fi
   fi
 
   log "[*] checking pinned versions"

@@ -97,6 +97,13 @@ assert_repo_unchanged () {
   [[ -z $changes ]] || fail "install changed files in the repo: $changes"
 }
 
+# install_all skips HEAVY_MODULES, so bootstrap must not record a successful run of every module.
+assert_no_stamp () {
+  local stamp
+  stamp=$(bash -c 'source "$1"; bootstrap::stamp_file' _ "$LIB")
+  [[ ! -e $stamp ]] || fail "expected no $stamp after a bootstrap run with SKIP"
+}
+
 assert_root_state () {
   log 'asserting root install state'
   cmp -s /etc/issue "$REPO/root/etc/issue" || fail "expected /etc/issue to be a copy of $REPO/root/etc/issue"
@@ -228,6 +235,7 @@ main () {
   write_reload_stubs
   install_all
   assert_repo_unchanged
+  assert_no_stamp
   assert_install_state
   assert_root_state
   assert_root_reloads
