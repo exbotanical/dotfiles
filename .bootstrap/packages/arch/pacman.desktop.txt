@@ -50,9 +50,11 @@ ttf-ubuntu-font-family
 # Icon theme that the Dracula icon theme in x11/.config/theme.env inherits its status icons from
 papirus-icon-theme
 
-# Music library: beets, the dependencies of the discogs and chroma metadata sources, exfatprogs, and
-# uv. 94-beets installs beets-manager with uv; exfatprogs provides fsck.exfat and mkfs.exfat for the
-# FiiO M21's exFAT microSD card when it is in a card reader.
+# Music library: beets, the dependencies of the discogs and chroma metadata sources, exfatprogs,
+# android-tools, and uv. 94-beets installs beets-manager with uv; exfatprogs provides fsck.exfat and
+# mkfs.exfat for the FiiO M21's exFAT microSD card when it is in a card reader; android-tools provides
+# the adb with which beets-manager copies the m21 share to the M21 over USB.
+android-tools
 beets
 chromaprint
 exfatprogs

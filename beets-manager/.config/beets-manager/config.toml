@@ -22,6 +22,17 @@
   links = 'hardlink'
   root = '~/.local/state/beets-manager/share/m21'
 
+# When the M21 is attached over USB, share sync, add, and remove copy the root to its card with adb, with
+# Syncthing on it stopped, and wait until Syncthing on it has every file. Syncthing-Fork on the M21 needs
+# Settings > Behaviour > Service Control by Broadcast turned on.
+[share.targets.m21.device]
+  model = 'FiiO_M21'
+  path = '/storage/external_sd/Music'
+  syncthing_folder = 'm21'
+  syncthing_device = 'ENBEXJS-SBH7VNT-U7A4V3X-MTTFJ2O-WZI7AML-FA2HYDT-Y3TWQZ7-LFJP3A4'
+  syncthing_package = 'com.github.catfriend1.syncthingandroid'
+  syncthing_config = '~/.local/state/syncthing/config.xml'
+
 # A release passes the transcode check with warnings when at most 15% of its lossless files (rounded
 # down) show a lossy-type cutoff; more fail it. The packaged default is 10%.
 [check]
