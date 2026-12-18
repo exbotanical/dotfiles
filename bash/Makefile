@@ -10,6 +10,10 @@ RC_FILES := $(HOME)/.bashrc $(HOME)/.bash_profile
 # ~/.local/bin without its extension.
 BIN_DIR := $(HOME)/.local/bin
 
+# postinstall copies each completion in completions/ to the user directory from which
+# bash-completion loads the completion of a command on its first TAB, named after the command.
+COMPLETIONS_DIR := $(or $(XDG_DATA_HOME),$(HOME)/.local/share)/bash-completion/completions
+
 .PHONY: all postinstall unit_test
 
 all:
@@ -24,6 +28,10 @@ postinstall:
 	@mkdir -p $(BIN_DIR)
 	@source .config/bash/lib/utils.bash && source .config/bash/lib/init_utils.bash \
 		&& init::install_all_scripts "$(BIN_DIR)" .config/bash
+	@mkdir -p $(COMPLETIONS_DIR)
+	@for file in completions/*.bash; do \
+		cp "$$file" "$(COMPLETIONS_DIR)/$$(basename "$$file" .bash)"; \
+	done
 
 unit_test:
 	shpec tests/*_shpec.bash

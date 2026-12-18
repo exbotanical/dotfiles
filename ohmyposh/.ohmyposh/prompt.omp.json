@@ -160,17 +160,5 @@
     }
   ],
   "final_space": true,
-  "palette": {
-    "arrow_1": "#b6fe42",
-    "arrow_2": "#ff7f81",
-    "arrow_3": "#88ecf9",
-    "bg_base": "#eca5a5",
-    "bg_filepath": "#b7cdd0",
-    "bg_modified": "#fddf9f",
-    "bg_stable": "#a3f9b8",
-    "bg_unstable": "#e67e80",
-    "cyan": "#7fbbb3",
-    "text": "#3B4252"
-  },
   "version": 3
 }

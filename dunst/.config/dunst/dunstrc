@@ -58,11 +58,10 @@
     min_icon_size = 32
     max_icon_size = 40
     icon_corner_radius = 6
-    # Looks icons up by name in these themes (x11/.config/theme.env installs Dracula), instead of
-    # the fixed icon_path directories, which neither machine has. Dracula inherits the status
-    # icons (volume, brightness, battery) from Papirus-Dark, which the bootstrap package lists install.
+    # Looks icons up by name in the icon_theme of the theme drop-in, instead of the fixed icon_path
+    # directories, which neither machine has. The Dracula icon theme inherits the status icons
+    # (volume, brightness, battery) from Papirus-Dark, which the bootstrap package lists install.
     enable_recursive_icon_lookup = true
-    icon_theme = "Dracula, Adwaita"
 
     ### History ###
     sticky_history = yes
@@ -88,28 +87,16 @@
 [experimental]
     per_monitor_dpi = false
 
-### Colors from alacritty/.config/alacritty/themes/ghost.toml ###
+### Urgency ###
+# The theme script writes the colors of these and later sections into dunstrc.d/50-theme.conf.
 [urgency_low]
-    background = "#282a36"
-    foreground = "#bfbfbf"
-    frame_color = "#44475a"
-    highlight = "#8abeb7"
     timeout = 8
 
 [urgency_normal]
-    background = "#282a36"
-    foreground = "#f8f8f2"
-    frame_color = "#44475a"
-    highlight = "#8abeb7"
     timeout = 10
 
 [urgency_critical]
-    background = "#282a36"
-    foreground = "#f8f8f2"
-    frame_color = "#ff5555"
-    highlight = "#ff5555"
     timeout = 0
-    format = "<b><span foreground='#ff5555'>%s</span></b>\n<span alpha='70%%'>%b</span>"
 
 ### Application-Specific Rules ###
 [volume]
@@ -122,7 +109,6 @@
     summary = "*Muted*"
     set_stack_tag = "volume"
     timeout = 2
-    highlight = "#4d4d4d"
 
 [brightness]
     appname = "*brightness*"
@@ -155,14 +141,12 @@
     summary = "*completed*"
     summary = "*done*"
     summary = "*finished*"
-    frame_color = "#69ff94"
     timeout = 5
 
 [warning]
     summary = "*warning*"
     summary = "*warn*"
     summary = "*caution*"
-    frame_color = "#ffffa5"
     timeout = 8
 
 [error]
@@ -170,14 +154,12 @@
     summary = "*failed*"
     summary = "*fail*"
     summary = "*critical*"
-    frame_color = "#ff5555"
     timeout = 12
 
 [info]
     summary = "*info*"
     summary = "*information*"
     summary = "*note*"
-    frame_color = "#99d1d8"
     timeout = 6
 
 ### Special Rules ###

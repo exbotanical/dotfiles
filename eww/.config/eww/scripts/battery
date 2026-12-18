@@ -13,11 +13,9 @@ readonly LOW_NOTIFY_INTERVAL=30
 # Each warning replaces the previous one under this ID, so closing it removes the only warning.
 readonly LOW_NOTIFICATION_ID=9994
 
-if [[ ${SYSTEM_THEME:-} == everforest ]]; then
-  readonly RED='#e67e80' YELLOW='#dbbc7f' GREEN='#a7c080' BLUE='#7fbbb3'
-else
-  readonly RED='#ff5555' YELLOW='#f1fa8c' GREEN='#83f59f' BLUE='#8be9fd'
-fi
+# RED, YELLOW, GREEN, and BLUE come from the selected theme, which the theme script writes.
+# shellcheck source=../../../../x11/.config/themes/ghost.env
+source "$HOME/.cache/theme/palette.sh"
 
 # Prints the time until empty (discharging) or full (charging) as H:MM, or nothing when the
 # battery does not report energy and power.

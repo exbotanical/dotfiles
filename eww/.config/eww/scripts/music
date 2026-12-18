@@ -9,7 +9,11 @@ set -euo pipefail
 readonly COVERS_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/eww_covers"
 readonly SEP=$'\x1f'
 readonly FORMAT="{{playerInstance}}${SEP}{{title}}${SEP}{{artist}}${SEP}{{status}}${SEP}{{position}}${SEP}{{mpris:length}}${SEP}{{mpris:artUrl}}${SEP}{{xesam:url}}"
-readonly DEFAULT_COLORS=('#1e1e2e' '#28283d')
+# The cover colors before the first cover loads come from the selected theme, which the theme
+# script writes.
+# shellcheck source=../../../../x11/.config/themes/ghost.env
+source "$HOME/.cache/theme/palette.sh"
+readonly DEFAULT_COLORS=("$BAR_BG" "$BG")
 # mpd-mpris, the MPRIS bridge of MPD, registers this player name.
 readonly PREFERRED_PLAYER=mpd
 

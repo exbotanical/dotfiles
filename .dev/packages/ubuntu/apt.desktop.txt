@@ -24,3 +24,9 @@ libxcb-xrm-dev
 libxkbcommon-dev
 libxkbcommon-x11-dev
 pkg-config
+
+# 64-themes builds the Everforest GTK theme with sassc and adds the Everforest delta theme to
+# the cache of bat
+bat
+git-delta
+sassc

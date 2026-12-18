@@ -10,5 +10,9 @@ networkmanager-dmenu-git
 rofi-bluetooth-git
 vscodium-bin
 
+# The GTK 2 engine of the Everforest GTK theme, and the icon theme its icon theme inherits from
+gtk-engine-murrine
+yaru-icon-theme
+
 # Fonts
 ttf-font-awesome-5

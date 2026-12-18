@@ -51,6 +51,12 @@ On a fresh Arch, Ubuntu, or AL2023 machine, clone the repo and run `make bootstr
 - Filtering: e.g. `ONLY=41-rust` runs only the named modules, and `SKIP=43-haskell,61-eww` skips them.
 - Per-machine sizes live in `x11/.config/machines/<name>.env`; `MACHINE=<name> make bootstrap` records the selection in `~/.config/machine`, which `x11/.xprofile` reads. Without `MACHINE`, bootstrap keeps a selection that names an existing profile, and otherwise records the profile that sets `DEFAULT=1`.
 
+## Themes
+
+- `theme set <name>` switches the desktop to the palette `x11/.config/themes/<name>.env` and reloads the running programs; `theme list` lists the palettes, and `~/.config/theme` records the selection.
+- alacritty, i3, i3lock, dunst, rofi, eww, lsd, and the oh-my-posh prompt take their colors from files that the theme script renders from the palette, and htop draws with the terminal's colors. GTK, icons, cursors, vim, VSCodium, tmux, and delta use an upstream theme that the palette names, and bootstrap installs the upstream themes of every palette.
+- Brave follows the GTK theme once Settings > Appearance > Theme is set to GTK, which replaces any theme extension.
+
 ## Global NPM
 
 The npm package furnishes fallback configs for npm-based tools (e.g. Prettier) such that any project under $HOME lacking its own config and node_modules defaults to those used here. We do this in such a way that we avoid polluting ~/node_modules, which every project under $HOME would otherwise resolve against.

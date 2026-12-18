@@ -1,9 +1,9 @@
 [general]
-  import = ['~/.config/alacritty/themes/ghost.toml']
+  # The colors of the selected theme, which the theme script writes.
+  import = ['~/.cache/theme/alacritty.toml']
 
 [bell]
   animation = 'EaseOutCubic'
-  color = '#282e3a'
   duration = 1
 
 [cursor]

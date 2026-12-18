@@ -47,8 +47,14 @@ inter-font
 ttf-lato
 ttf-ubuntu-font-family
 
-# Icon theme that the Dracula icon theme in x11/.config/theme.env inherits its status icons from
+# Icon theme that the Dracula icon theme of x11/.config/themes/ghost.env inherits its status
+# icons from
 papirus-icon-theme
+
+# What the Everforest GTK theme of x11/.config/themes/everforest.env needs, per its README: sassc
+# builds it, and murrine and gnome-themes-extra render it
+sassc
+gnome-themes-extra
 
 # Music library: beets, the dependencies of the discogs and chroma metadata sources, exfatprogs,
 # android-tools, and uv. 94-beets installs beets-manager with uv; exfatprogs provides fsck.exfat and

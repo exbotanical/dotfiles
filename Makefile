@@ -1,5 +1,8 @@
 ROOT_DIR     := root
-INCLUDE_DIRS := $(filter-out $(ROOT_DIR)/ docs/ node_modules/, $(wildcard */))
+# The theme script writes a palette file into the config directories of these packages, so stow
+# links their files one by one, which keeps those directories, and the palette files, out of the repo.
+UNFOLDED_DIRS := dunst/ eww/ lsd/ rofi/
+INCLUDE_DIRS  := $(filter-out $(ROOT_DIR)/ docs/ node_modules/ $(UNFOLDED_DIRS), $(wildcard */))
 MAKE_DIRS    := $(patsubst %/,%,$(dir $(wildcard */Makefile .[!.]*/Makefile)))
 AL2_HOME     := /local/home/$$USER
 
@@ -20,6 +23,7 @@ install: deps
 	@./.bootstrap/stamp.bash check
 	mkdir -p $$HOME/.local/bin
 	stow --verbose 3 --target=$$HOME --restow $(INCLUDE_DIRS)
+	stow --verbose 3 --target=$$HOME --restow --no-folding $(UNFOLDED_DIRS)
 	$(MAKE) postinstall
 	$(MAKE) hooks
 
@@ -31,17 +35,19 @@ install_root:
 install_al2:
 	mkdir -p $(AL2_HOME)/.local/bin
 	stow --verbose 3 --target=$(AL2_HOME) --restow $(INCLUDE_DIRS)
+	stow --verbose 3 --target=$(AL2_HOME) --restow --no-folding $(UNFOLDED_DIRS)
 	$(MAKE) postinstall
 	$(MAKE) hooks
 	$(MAKE) -C npm
 
 .PHONY: delete
 delete:
-	stow --verbose --target=$$HOME --delete $(INCLUDE_DIRS)
+	stow --verbose --target=$$HOME --delete $(INCLUDE_DIRS) $(UNFOLDED_DIRS)
 
 .PHONY: simulate
 simulate:
 	stow --verbose 3 --target=$$HOME --simulate $(INCLUDE_DIRS)
+	stow --verbose 3 --target=$$HOME --simulate --no-folding $(UNFOLDED_DIRS)
 
 .PHONY: unit_test
 unit_test:

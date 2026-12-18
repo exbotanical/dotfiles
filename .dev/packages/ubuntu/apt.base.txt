@@ -10,3 +10,6 @@ xz-utils
 
 # The node binary that 40-node installs links against libatomic.
 libatomic1
+
+# make install renders the theme, whose prompt the theme script writes with jq
+jq

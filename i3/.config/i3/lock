@@ -1,17 +1,9 @@
 #!/usr/bin/env sh
 
-ALPHA='dd'
-BACKGROUND='#282a36'
-SELECTION='#44475a'
-COMMENT='#6272a4'
+# The colors of the selected theme, which the theme script writes.
+. "$HOME/.cache/theme/palette.sh"
 
-YELLOW='#f1fa8c'
-ORANGE='#ffb86c'
-RED='#ff5555'
-MAGENTA='#ff79c6'
-BLUE='#6272a4'
-CYAN='#8be9fd'
-GREEN='50fa7b'
+ALPHA='dd'
 
 FONT='FiraCode Nerd Font Mono Light 22'
 
@@ -20,24 +12,24 @@ LOCKER=i3lock-color
 command -v "$LOCKER" > /dev/null || LOCKER=i3lock
 
 "$LOCKER" \
-  --insidever-color=$SELECTION$ALPHA \
-  --insidewrong-color=$SELECTION$ALPHA \
-  --inside-color=$SELECTION$ALPHA \
+  --insidever-color=$BG$ALPHA \
+  --insidewrong-color=$BG$ALPHA \
+  --inside-color=$BG$ALPHA \
   --ringver-color=$GREEN$ALPHA \
   --ringwrong-color=$RED$ALPHA \
   --ringver-color=$GREEN$ALPHA \
   --ringwrong-color=$RED$ALPHA \
-  --ring-color=$BLUE$ALPHA \
+  --ring-color=$OVERLAY$ALPHA \
   --line-uses-ring \
-  --keyhl-color=$MAGENTA$ALPHA \
+  --keyhl-color=$COLOR5$ALPHA \
   --bshl-color=$ORANGE$ALPHA \
-  --separator-color=$SELECTION$ALPHA \
+  --separator-color=$BG$ALPHA \
   --verif-color=$GREEN \
   --wrong-color=$RED \
   --modif-color=$RED \
-  --layout-color=$BLUE \
-  --date-color=$BLUE \
-  --time-color=$BLUE \
+  --layout-color=$OVERLAY \
+  --date-color=$OVERLAY \
+  --time-color=$OVERLAY \
   --screen 1 \
   --blur 1 \
   --clock \

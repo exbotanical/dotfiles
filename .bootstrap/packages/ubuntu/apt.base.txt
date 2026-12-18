@@ -1,4 +1,5 @@
 # Shell and CLI tools the bash config and scripts use
+bat
 bash-completion
 curl
 git

@@ -47,8 +47,17 @@ fonts-inter
 fonts-lato
 fonts-ubuntu
 
-# Icon theme that the Dracula icon theme in x11/.config/theme.env inherits its status icons from
+# Icon theme that the Dracula icon theme of x11/.config/themes/ghost.env inherits its status
+# icons from
 papirus-icon-theme
+
+# What the Everforest GTK theme of x11/.config/themes/everforest.env needs, per its README: sassc
+# builds it, and murrine and gnome-themes-extra render it
+sassc
+gtk2-engines-murrine
+gnome-themes-extra
+# Icon theme that the Everforest icon theme inherits from
+yaru-theme-icon
 
 # eww build dependencies (elkowar.github.io/eww)
 libcairo2-dev

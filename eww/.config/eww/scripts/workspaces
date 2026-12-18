@@ -5,10 +5,14 @@
 # Usage: workspaces
 set -euo pipefail
 
+# The colors come from the selected theme, which the theme script writes.
+# shellcheck source=../../../../x11/.config/themes/ghost.env
+source "$HOME/.cache/theme/palette.sh"
+
 # The color of workspace N is COLORS[N % 10], so workspace 10 uses the first entry.
-readonly COLORS=('#01d9fa' '#f5db69' '#2d9abe' '#2bc7e3' '#a8ff4b' '#19e4e0' '#17dec9' '#14d8b3' '#11d29d' '#0fcc87')
-readonly EMPTY='#313244'
-readonly FOCUSED='#ffa7f6'
+readonly COLORS=("$CYAN" "$YELLOW" "$BLUE_DARK" "$SAPPHIRE" "$GREEN" "$TEAL" "$CYAN_DARK" "$BLUE" "$BLUSH" "$ORANGE")
+readonly EMPTY=$SURFACE
+readonly FOCUSED=$COLOR5
 
 print_workspaces () {
   jq -nc \

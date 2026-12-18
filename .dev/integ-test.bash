@@ -70,20 +70,54 @@ assert_resolves_into_repo () {
   [[ $(readlink -f "$path") == "$REPO"/* ]] || fail "expected $path to resolve into $REPO"
 }
 
+# Asserts that $1 is a real directory, as stow --no-folding leaves it, and that its file $2 links into the repo.
+assert_unfolded () {
+  local dir=$1 file=$2
+  [[ -d $dir && ! -L $dir ]] || fail "expected $dir to be a real directory"
+  assert_resolves_into_repo "$dir/$file"
+}
+
+# Asserts that the bootstrap installed each GTK, icon, and cursor theme that a palette names with a URL.
+assert_palette_themes () {
+  local palette
+  for palette in "$REPO"/x11/.config/themes/*.env; do
+    (
+      # shellcheck source=../x11/.config/themes/ghost.env
+      source "$palette"
+      [[ -z $GTK_THEME_URL ]] || assert_dir "$HOME/.themes/$GTK_THEME"
+      [[ -z $ICON_THEME_URL ]] || assert_dir "$HOME/.local/share/icons/$ICON_THEME"
+      [[ -z $CURSOR_THEME_URL ]] || assert_dir "$HOME/.icons/$CURSOR_THEME"
+    ) || exit 1
+  done
+}
+
+# Asserts that the bootstrap cloned TPM and the plugin of every tmux theme.
+assert_tmux_plugins () {
+  local plugin
+  while read -r plugin; do
+    assert_dir "$HOME/.tmux/plugins/${plugin##*/}"
+  done < <(
+    # shellcheck source=../.bootstrap/modules/97-tmux-plugins/module.bash
+    REPO_DIR=$REPO source "$REPO/.bootstrap/modules/97-tmux-plugins/module.bash"
+    tmux_plugins "$TMUX_DIR"
+  )
+}
+
 assert_install_state () {
   log 'asserting install state'
   assert_dir "$HOME/.local/bin"
   assert_dir "$HOME/.cache/vim"
-  # shellcheck source=../x11/.config/theme.env
-  source "$REPO/x11/.config/theme.env"
-  assert_dir "$HOME/.themes/$GTK_THEME"
-  assert_dir "$HOME/.local/share/icons/$ICON_THEME"
-  assert_dir "$HOME/.icons/$CURSOR_THEME"
+  assert_palette_themes
+  assert_tmux_plugins
   assert_file "$HOME/.config/machine"
   assert_rc_stub "$HOME/.bashrc" "$INIT_FILE"
   assert_rc_stub "$HOME/.bash_profile" "$INIT_FILE"
   assert_resolves_into_repo "$HOME/.gtkrc-2.0"
   assert_resolves_into_repo "$HOME/.config/gtk-3.0/settings.ini"
+  assert_unfolded "$HOME/.config/dunst" dunstrc
+  assert_unfolded "$HOME/.config/eww/css" _bar.scss
+  assert_unfolded "$HOME/.config/lsd" config.yaml
+  assert_unfolded "$HOME/.config/rofi" config.rasi
   assert_file "$REPO/startpage/bundle.js"
   assert_file "$REPO/startpage/startpage.html"
   assert_dir "$REPO/node_modules"

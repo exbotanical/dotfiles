@@ -9,23 +9,13 @@ set $MOD                 Mod4
 set $FONT               "Fira Code"
 set_from_resource $FONT_SIZE_PX i3wm.font_size 20
 
-# Theme and Colors (Dracula theme)
-set $BG                 #282a36
-set $WHITE              #f8f8f2
-set $BLACK              #1d1F21
-set $GREY               #44475a
-set $LIGHTGREY          #6272a4
-set $MEDIUMGREY         #6272a4
-set $CREME              #1d1F21
-set $brown              #6272a4
-set $YELLOW             #f1fa8c
-set $lightred           #ffb86c
-set $RED                #FF5555
-set $DARKRED            #c44068
-set $GREEN              #A3BE8C
-set $BLUE               #8be9fd
-set $DARKBLUE           #c394b4
-set $BAR_BG             #161516
+# Colors of the selected theme (x11/.config/themes), which ~/.xprofile merges into the X
+# resources. i3 rereads the resources on each reload; the fallbacks are the ghost palette.
+set_from_resource $BAR_BG  theme.bar-bg  #282a36
+set_from_resource $BG      theme.bg      #44475a
+set_from_resource $OVERLAY theme.overlay #6c7086
+set_from_resource $RED     theme.red     #ff5555
+set_from_resource $GREEN   theme.green   #a3f9b8
 
 # System Paths
 set $CONFIG_DIR $HOME/.config
