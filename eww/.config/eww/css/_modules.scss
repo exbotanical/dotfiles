@@ -18,6 +18,10 @@
   }
 }
 
+.dictation.listening label {
+  color: $red;
+}
+
 .mic label {
   color: $orange;
 }

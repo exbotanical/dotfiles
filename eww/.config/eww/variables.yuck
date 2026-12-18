@@ -7,6 +7,7 @@
 (deflisten battery :initial '{"percentage": 0, "color": "#83f59f", "status": ""}' "scripts/battery")
 (deflisten bluetooth :initial '{"icon": "", "text": "", "class": "", "battery": ""}' "scripts/bluetooth")
 (deflisten brightness :initial '{"level": 0, "icon": ""}' "scripts/brightness")
+(deflisten dictation :initial '{"state": "unloaded", "icon": "", "class": "", "text": ""}' "scripts/dictation")
 (deflisten docker :initial '{"active": false, "running": 0, "icon": "", "class": "", "text": ""}' "scripts/docker")
 (deflisten memory :initial '{"total": "", "used": "", "percentage": 0}' "scripts/memory")
 (deflisten music

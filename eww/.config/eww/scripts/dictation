@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Prints the dictation state as one JSON line every INTERVAL seconds. `refresh` instead sets the
+# eww variable once; the `dictate` command runs it after each change, so the poll only follows a
+# nerd-dictation process that exits on its own.
+# Usage: dictation [refresh]
+set -euo pipefail
+
+readonly INTERVAL=5
+
+current_state () {
+  if command -v dictate > /dev/null; then
+    dictate status
+  else
+    printf 'unloaded\n'
+  fi
+}
+
+print_state () {
+  case $(current_state) in
+    listening) jq -nc '{state: "listening", icon: "󰍬", class: "listening", text: "Dictation listening"}' ;;
+    loaded) jq -nc '{state: "loaded", icon: "󰍭", class: "inactive", text: "Dictation model loaded, not listening"}' ;;
+    loading) jq -nc '{state: "loading", icon: "󰔟", class: "inactive", text: "Dictation model loading"}' ;;
+    *) jq -nc '{state: "unloaded", icon: "", class: "", text: ""}' ;;
+  esac
+}
+
+main () {
+  case ${1:-} in
+    '')
+      while true; do
+        print_state
+        sleep "$INTERVAL"
+      done
+      ;;
+    refresh) eww update dictation="$(print_state)" ;;
+    *)
+      printf 'dictation: unknown command %s\n' "$1" >&2
+      exit 1
+      ;;
+  esac
+}
+
+main "$@"

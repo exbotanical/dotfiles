@@ -1,0 +1,6 @@
+; Hidden while the dictation model is unloaded. An hourglass while it loads, a muted microphone
+; while it is loaded but not listening, and a red microphone while it listens.
+(defwidget dictation-widget []
+  (box :class "module dictation ${dictation.class}"
+    :visible {dictation.state != "unloaded"}
+    (label :tooltip {dictation.text} :text {dictation.icon})))
