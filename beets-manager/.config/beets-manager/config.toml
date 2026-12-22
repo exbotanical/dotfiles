@@ -38,6 +38,19 @@
 [check]
   transcode_max_share = 0.15
 
-# The genres that import never proposes, one per line.
+# The web app that `beets-manager serve` serves on http://127.0.0.1:8338/ lists the releases in the
+# Nicotine+ download folder. theme is studio, liner_notes, or instrument_panel; appearance is light, dark,
+# or system_default, which follows the desktop's colour preference. The app's Settings page edits both,
+# and its light/dark toggle replaces appearance in that browser only.
+[web]
+  folder = '~/Downloads/soulseek'
+  theme = 'studio'
+  appearance = 'system_default'
+
+# The genres that import never proposes, one per line. The genres that the web app's pickers offer beside
+# the library's, one per line: a genre added to a release during a web import joins them when the release
+# is imported, and Settings adds the library's genres to them. Categories are added only in Settings.
 [vocabulary]
   denied_genres = '~/.config/beets-manager/denied-genres.txt'
+  known_genres = '~/.config/beets-manager/known-genres.txt'
+  known_categories = []

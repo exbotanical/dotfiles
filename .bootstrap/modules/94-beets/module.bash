@@ -9,9 +9,18 @@
 # both beets versions and said range.
 # Each run then writes the output of `<cli> completion` to COMPLETIONS_DIR/<cli>, the user directory from which
 # bash-completion loads the completion of <cli> on its first TAB when BASH_COMPLETION_USER_DIR is unset.
+# Building beets-manager runs npm ci and npm run build in its web/ folder, so each run loads the node that
+# 40-node installs first.
+# With a user manager, each run then reloads it, enables and restarts beets-manager.service, which serves the
+# beets-manager web app on 127.0.0.1 (systemd/.config/systemd/user/beets-manager.service), and enables
+# lingering, which starts the user manager at boot and keeps the service running without a session.
+# <CLI>_REF (for example BEETS_MANAGER_REF=feat/web-ui) installs that branch, tag, or commit in place of HEAD.
+# A run stops before it reinstalls beets-manager while the web app has an import run planning, in review,
+# or importing, because the restart would end it; BEETS_MANAGER_PORT names the app's port (default 8338).
 readonly CLIS=(beets-manager)
 readonly URL_BASE=https://github.com/exbotanical
 readonly COMPLETIONS_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions
+readonly PORT=${BEETS_MANAGER_PORT:-8338}
 
 # uv executes git to clone each git+https source.
 module::applies () {
@@ -23,18 +32,63 @@ module::install () {
   work=
   trap 'rm -f "${work:-}"' EXIT
 
+  set +u
+  source "$HOME/.config/nvm/nvm.sh"
+  set -u
+  has npm || die '[!] npm is missing; 40-node installs it'
+  ! run_active || die '[!] a beets-manager import run is active; finish or cancel it, then rerun ONLY=94-beets'
+
   for cli in "${CLIS[@]}"; do
-    uv tool install --python 3.14 --reinstall "git+$URL_BASE/$cli" || die "[!] uv tool install $cli failed"
+    uv tool install --python 3.14 --reinstall "$(source_of "$cli")" || die "[!] uv tool install $cli failed"
     # `uv tool list` prints the line "<cli> v<version>" for each installed CLI
     version=$(uv tool list | grep "^$cli v") || die "[!] uv tool list does not list $cli"
     log "[+] $version"
     install_completion "$cli"
   done
+  start_service
+  enable_linger
 }
 
 # Install fetches the commit at the HEAD of each repository on every run, so there is no pin to compare.
 module::outdated () {
   :
+}
+
+# Prints the uv source of CLI $1: its repository, at the ref that <CLI>_REF names when it is set.
+source_of () {
+  local name=${1^^}
+  name=${name//-/_}_REF
+  local ref=${!name:-}
+  printf 'git+%s/%s%s' "$URL_BASE" "$1" "${ref:+@$ref}"
+}
+
+# Returns 0 when the running web app reports an import run that is planning, in review, or importing.
+run_active () {
+  local run
+  run=$(curl -fsS --max-time 2 "http://127.0.0.1:$PORT/api/run" 2> /dev/null) || return 1
+  [[ $run =~ \"phase\":\"(planning|reviewing|applying)\" ]]
+}
+
+# Reloads the user manager so that it sees the unit that 90-dotfiles linked, and restarts the service so that
+# it serves the beets-manager just installed.
+start_service () {
+  if ! systemctl --user show-environment &> /dev/null; then
+    log '[=] beets-manager.service skipped: no user manager'
+    return
+  fi
+  systemctl --user daemon-reload
+  systemctl --user enable --now beets-manager.service
+  systemctl --user restart beets-manager.service
+  log '[+] beets-manager.service'
+}
+
+enable_linger () {
+  if [[ $(loginctl show-user "$USER" --property=Linger --value) == yes ]]; then
+    log '[=] linger'
+    return
+  fi
+  loginctl enable-linger "$USER"
+  log '[+] linger'
 }
 
 # Writes the bash completion script that CLI $1 prints to COMPLETIONS_DIR/$1.
