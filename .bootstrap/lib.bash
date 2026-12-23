@@ -4,6 +4,7 @@
 readonly BOOTSTRAP_DIR="$(CDPATH= cd -- "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly REPO_DIR="${BOOTSTRAP_DIR%/*}"
 readonly PACKAGES_DIR="${PACKAGES_DIR:-$BOOTSTRAP_DIR/packages}"
+readonly PALETTES_DIR="${PALETTES_DIR:-$REPO_DIR/x11/.config/themes}"
 readonly OS_RELEASE="${OS_RELEASE:-/etc/os-release}"
 
 log () {
@@ -77,11 +78,29 @@ bootstrap::selected () {
   ! bootstrap::listed "$name" "${SKIP:-}"
 }
 
-# Prints one checksum of every file under the bootstrap directory $1 except its tests: the
-# modules, the package lists, and the scripts that run them decide what bootstrap installs.
+# Prints one checksum of every file under the bootstrap directory $1 except its tests, and of the
+# palettes in PALETTES_DIR: the modules, the package lists, the scripts that run them, and the
+# themes, packages, and plugins that the palettes name decide what bootstrap installs.
 bootstrap::inputs_checksum () {
-  (cd "$1" && find . -type f -not -path './tests/*' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) \
-    | sha256sum | cut -d' ' -f1
+  {
+    (cd "$1" && find . -type f -not -path './tests/*' -print0 \
+      | LC_ALL=C sort -z | xargs -0 sha256sum)
+    (cd "$PALETTES_DIR" && find . -name '*.env' -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum)
+  } | sha256sum | cut -d' ' -f1
+}
+
+# Prints, once each, the non-empty values that the palettes in PALETTES_DIR give the key $1.
+bootstrap::palette_values () {
+  local key=$1 palette
+  for palette in "$PALETTES_DIR"/*.env; do
+    (
+      # shellcheck source=../x11/.config/themes/alucard.env
+      source "$palette"
+      if [[ -n ${!key:-} ]]; then
+        printf '%s\n' "${!key}"
+      fi
+    )
+  done | sort -u
 }
 
 # Prints the file that records the inputs checksum of the last bootstrap run that succeeded.

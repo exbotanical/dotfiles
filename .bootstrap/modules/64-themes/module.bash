@@ -6,7 +6,6 @@
 readonly THEMES_DIR=$HOME/.themes
 readonly ICONS_DIR=$HOME/.local/share/icons
 readonly CURSORS_DIR=$HOME/.icons
-readonly PALETTES_DIR=$REPO_DIR/x11/.config/themes
 
 module::applies () {
   [[ $PROFILE == desktop ]]

@@ -8,7 +8,6 @@ charliermarsh.ruff@2026.88.0
 cschlosser.doxdocgen@1.4.0
 dbaeumer.vscode-eslint@3.0.34
 dlasagno.rasi@1.1.0
-dracula-theme.theme-dracula@2.25.1
 editorconfig.editorconfig@0.17.4
 edwinkofler.vscode-assorted-languages@0.31.1
 esbenp.prettier-vscode@12.4.0
@@ -35,7 +34,6 @@ prisma.prisma@6.5.0
 redhat.java@1.47.0
 robole.marky-stats@0.12.0
 rust-lang.rust-analyzer@0.3.2667
-sainnhe.everforest@0.3.0
 streetsidesoftware.code-spell-checker@4.3.2
 syler.sass-indented@1.8.33
 tamasfe.even-better-toml@0.21.2

@@ -2,39 +2,43 @@ RootDir="$(dirname "$(readlink -f "$BASH_SOURCE")")"
 RepoDir=$(readlink -f "$RootDir/../..")
 Script=$RootDir/../.config/bash/scripts/theme.bash
 
+TemplatesDir=$RepoDir/x11/.config/themes/templates
+
 source "$RootDir/../../.test/shpec_utils.bash"
-# Sourcing defines ROLES, TERMINAL_COLORS, and NAMES, which the fixtures below fill in.
-# shellcheck source=../.config/bash/scripts/theme.bash
-source "$Script"
 
 Fixtures=$(mktemp -d)
 
-# Prints the path of a new home whose ~/.config has the repo's machine selection, an empty themes
-# directory, the real rofi, eww, dunst, and lsd directories that render writes into, the tmux theme
-# tmux_theme, which write_palette names, and the repo's prompt template.
+# Prints the path of a new home whose ~/.config has the repo's machine selection, a themes
+# directory with the repo's templates and no palette, and the real rofi, eww, dunst, and lsd
+# directories that render writes into.
 make_home () {
   local home
   home=$(mktemp -d "$Fixtures/home.XXXXXX")
   mkdir -p "$home/.config/themes" "$home/.config/rofi" "$home/.config/eww/css" "$home/.config/dunst"
-  mkdir -p "$home/.config/lsd" "$home/.ohmyposh"
-  ln -s "$RepoDir/ohmyposh/.ohmyposh/prompt.omp.json" "$home/.ohmyposh/prompt.omp.json"
-  mkdir -p "$home/.config/tmux/themes"
-  printf "set -g @plugin 'user/theme'\n" > "$home/.config/tmux/themes/tmux_theme.conf"
+  mkdir -p "$home/.config/lsd"
+  ln -s "$TemplatesDir" "$home/.config/themes/templates"
   ln -s "$RepoDir/x11/.config/machines" "$home/.config/machines"
   printf '%s\n' "$home"
 }
 
-# Writes the palette $2 into the home $1, with a distinct color for each role and terminal color,
-# and the name <key> for each name; it leaves out the key $3.
+# Prints, once each, the keys that the templates $@ reference, or every template when $@ is empty.
+template_keys () {
+  local -a templates=("$@")
+  ((${#templates[@]} > 0)) || templates=("$TemplatesDir"/*.tmpl)
+  grep -ho '\${[A-Z][A-Z0-9_]*}' "${templates[@]}" | sed 's/^\${\(.*\)}$/\1/' | sort -u
+}
+
+# Writes the palette $2 into the home $1, with a distinct #rrggbb value for each key that a template
+# references, other than the _RGB keys that render derives, and leaves out the key $3.
 write_palette () {
   local home=$1 name=$2 omit=${3:-} key i=0
-  for key in "${ROLES[@]}" "${TERMINAL_COLORS[@]}"; do
-    i=$((i + 1))
-    [[ $key == "$omit" ]] || printf "%s='#%06x'\n" "$key" "$i"
-  done > "$home/.config/themes/$name.env"
-  for key in "${NAMES[@]}"; do
-    [[ $key == "$omit" ]] || printf '%s=%s\n' "$key" "${key,,}"
-  done >> "$home/.config/themes/$name.env"
+  {
+    for key in $(template_keys | sed 's/_RGB$//' | sort -u); do
+      i=$((i + 1))
+      [[ $key == "$omit" ]] || printf "%s='#%06x'\n" "$key" "$i"
+    done
+    printf 'VSCODIUM_THEME=vscodium_theme\n'
+  } > "$home/.config/themes/$name.env"
 }
 
 theme () {
@@ -45,57 +49,69 @@ describe 'theme'
   describe 'render'
     alias setup='home=$(make_home)'
 
-    it 'writes every output for each palette in the repo'
+    it 'writes every destination of the manifest for each palette in the repo'
       rm -r "$home/.config/themes"
       ln -s "$RepoDir/x11/.config/themes" "$home/.config/themes"
-      rm -r "$home/.config/tmux/themes"
-      ln -s "$RepoDir/tmux/.config/tmux/themes" "$home/.config/tmux/themes"
-      outputs=(.cache/theme/palette.sh .cache/theme/xresources .cache/theme/alacritty.toml
-        .cache/theme/vim.vim .config/rofi/palette.rasi .config/eww/css/_palette.scss
-        .config/dunst/dunstrc.d/50-theme.conf .cache/theme/gitconfig .cache/theme/tmux.conf
-        .config/lsd/colors.yaml .cache/theme/prompt.omp.json)
+      mapfile -t destinations < <(awk '!/^#/ && NF { sub(/^~\//, "", $2); print $2 }' \
+        "$TemplatesDir/manifest")
 
       for palette in "$RepoDir"/x11/.config/themes/*.env; do
         name=${palette##*/}
         printf '%s\n' "${name%.env}" > "$home/.config/theme"
         theme render
-        assert equal 0 $?
-        for output in "${outputs[@]}"; do
+        assert equal "0 $name" "$? $name"
+        for output in .cache/theme/palette.sh "${destinations[@]}"; do
           assert file_present "$home/$output"
           rm "$home/$output"
         done
       done
     ti
 
-    it 'writes each role and terminal color in the syntax of each program'
+    it 'replaces every key that each template references with the palette value'
       write_palette "$home" fixture
       printf 'fixture\n' > "$home/.config/theme"
       theme render
 
-      cases=(
-        ".cache/theme/xresources|theme.bar-bg: #000001"
-        ".cache/theme/xresources|theme.blush: #000014"
-        ".config/rofi/palette.rasi|  subtext-bright: #000007;"
-        ".config/eww/css/_palette.scss|\$red-dark: #00000a;"
-        ".cache/theme/alacritty.toml|  background = '#000001'"
-        ".cache/theme/alacritty.toml|  blue = '#000019'"
-        ".cache/theme/alacritty.toml|  white = '#000024'"
-        ".config/dunst/dunstrc.d/50-theme.conf|    icon_theme = \"icon_theme, Adwaita\""
-        ".config/dunst/dunstrc.d/50-theme.conf|    frame_color = \"#000009\""
-        ".cache/theme/vim.vim|colorscheme vim_colorscheme"
-        ".cache/theme/vim.vim|let g:airline_theme = 'airline_theme'"
-        ".cache/theme/palette.sh|WALLPAPER=wallpaper"
-        ".cache/theme/gitconfig|syntax-theme = delta_theme"
-        ".cache/theme/tmux.conf|set -g @plugin 'user/theme'"
-        ".config/lsd/colors.yaml|user: [0, 0, 15]"
-        ".config/lsd/colors.yaml|  write: [0, 0, 26]"
-        ".cache/theme/prompt.omp.json|    \"bg_base\": \"#000014\","
-      )
-      for spec in "${cases[@]}"; do
-        IFS='|' read -r output line <<< "$spec"
-        grep -qxF -- "$line" "$home/$output"
-        assert equal "0 $spec" "$? $spec"
-      done
+      while read -r template destination; do
+        output=$home/${destination#\~/}
+        for key in $(template_keys "$TemplatesDir/$template"); do
+          value=$(source "$home/.config/themes/fixture.env"; printf '%s' "${!key:-}")
+          [[ $key == *_RGB ]] && value=$(source "$home/.config/themes/fixture.env"
+            hex=${!key%_RGB}; hex=${!hex:-}
+            printf '[%d, %d, %d]' "0x${hex:1:2}" "0x${hex:3:2}" "0x${hex:5:2}")
+          grep -qF -- "$value" "$output"
+          assert equal "0 $template $key" "$? $template $key"
+        done
+        grep -q '\${[A-Z]' "$output"
+        assert equal "1 $template" "$? $template"
+      done < <(grep -v -e '^#' -e '^$' "$TemplatesDir/manifest")
+    ti
+
+    it 'keeps the $name references of the program syntaxes and the comments of the templates'
+      write_palette "$home" fixture
+      printf 'fixture\n' > "$home/.config/theme"
+      theme render
+      grep -q '^\$bar-bg: #' "$home/.config/eww/css/_palette.scss"
+      assert equal 0 $?
+      grep -q '"\$schema": ' "$home/.cache/theme/prompt.omp.json"
+      assert equal 0 $?
+    ti
+
+    it 'converts each #rrggbb key into the [r, g, b] list of its _RGB key, in decimal'
+      write_palette "$home" fixture
+      printf "CYAN='#0aff10'\n" >> "$home/.config/themes/fixture.env"
+      printf 'fixture\n' > "$home/.config/theme"
+      theme render
+      grep -qxF 'user: [10, 255, 16]' "$home/.config/lsd/colors.yaml"
+      assert equal 0 $?
+    ti
+
+    it 'writes each line of a multi-line value'
+      write_palette "$home" fixture
+      printf "TMUX_OPTIONS='set -g @a 1\nset -g @b 2'\n" >> "$home/.config/themes/fixture.env"
+      printf 'fixture\n' > "$home/.config/theme"
+      theme render
+      assert equal $'set -g @a 1\nset -g @b 2' "$(grep '^set -g @[ab] ' "$home/.cache/theme/tmux.conf")"
     ti
 
     it 'selects the default palette when ~/.config/theme names none'
@@ -108,38 +124,31 @@ describe 'theme'
       assert equal 0 $?
     ti
 
-    it 'fails and writes nothing when the palette omits a role, a terminal color, or a name'
-      for key in BAR_BG BLUSH COLOR0 COLOR15 WALLPAPER; do
+    it 'fails and writes nothing when the palette omits a key that a template references'
+      for key in BAR_BG COLOR15 CYAN TMUX_PLUGIN DELTA_THEME; do
         write_palette "$home" partial "$key"
         printf 'partial\n' > "$home/.config/theme"
         theme render
         assert equal "1 $key" "$? $key"
         assert file_absent "$home/.config/rofi/palette.rasi"
+        assert file_absent "$home/.cache/theme"
       done
     ti
 
-    it 'fails and writes nothing into a config directory that links out of ~/.config'
+    it 'fails and writes nothing into a destination directory that links out of the home'
       write_palette "$home" fixture
       printf 'fixture\n' > "$home/.config/theme"
-      for dir in rofi eww; do
+      for dir in rofi eww dunst; do
         target=$(mktemp -d "$Fixtures/repo.XXXXXX")
         mkdir -p "$target/css"
         mv "$home/.config/$dir" "$home/.config/$dir.real"
         ln -s "$target" "$home/.config/$dir"
         theme render
         assert equal "1 $dir" "$? $dir"
-        assert equal "0 $dir" "$(command find "$target" -type f | wc -l) $dir"
+        assert equal "0 $dir" "$(command find "$target" -mindepth 1 -not -name css | wc -l) $dir"
         rm "$home/.config/$dir"
         mv "$home/.config/$dir.real" "$home/.config/$dir"
       done
-    ti
-
-    it 'fails when the palette names a tmux theme without a file'
-      write_palette "$home" fixture
-      printf 'TMUX_THEME=missing\n' >> "$home/.config/themes/fixture.env"
-      printf 'fixture\n' > "$home/.config/theme"
-      theme render
-      assert equal 1 $?
     ti
 
     it 'sets only the colorTheme line of the VSCodium settings, through their link into the repo'
@@ -172,7 +181,7 @@ describe 'theme'
     it 'saves the selection and renders that palette'
       write_palette "$home" first
       write_palette "$home" second
-      printf 'BAR_BG=#abcdef\n' >> "$home/.config/themes/second.env"
+      printf "BAR_BG='#abcdef'\n" >> "$home/.config/themes/second.env"
       theme set second
       assert equal 0 $?
       assert equal second "$(< "$home/.config/theme")"

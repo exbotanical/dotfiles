@@ -1,0 +1,38 @@
+# dunst merges each section of this drop-in into the dunstrc section of the same name, so these
+# sections set only colors and the icon theme, and dunstrc sets the rest.
+[global]
+    icon_theme = "${ICON_THEME}, Adwaita"
+
+[urgency_low]
+    background = "${BAR_BG}"
+    foreground = "${SUBTEXT}"
+    frame_color = "${BG}"
+    highlight = "${TEAL}"
+
+[urgency_normal]
+    background = "${BAR_BG}"
+    foreground = "${TEXT}"
+    frame_color = "${BG}"
+    highlight = "${TEAL}"
+
+[urgency_critical]
+    background = "${BAR_BG}"
+    foreground = "${TEXT}"
+    frame_color = "${RED}"
+    highlight = "${RED}"
+    format = "<b><span foreground='${RED}'>%s</span></b>\n<span alpha='70%%'>%b</span>"
+
+[volume_muted]
+    highlight = "${SURFACE}"
+
+[success]
+    frame_color = "${GREEN}"
+
+[warning]
+    frame_color = "${YELLOW}"
+
+[error]
+    frame_color = "${RED}"
+
+[info]
+    frame_color = "${CYAN}"

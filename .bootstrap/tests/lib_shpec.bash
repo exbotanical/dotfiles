@@ -5,6 +5,7 @@ source "$RootDir/../../.test/shpec_utils.bash"
 Fixtures=$(mktemp -d)
 export OS_RELEASE="$Fixtures/os-release"
 export PACKAGES_DIR="$Fixtures/packages"
+export PALETTES_DIR="$Fixtures/palettes"
 source "$RootDir/../lib.bash"
 
 describe 'bootstrap lib'
@@ -96,10 +97,17 @@ describe 'bootstrap lib'
   end_describe
 
   describe bootstrap::inputs_checksum
-    alias setup='dir=$(mktemp -d) || return; mkdir -p $dir/modules/10-x $dir/packages $dir/tests
+    alias setup='dir=$(mktemp -d) || return; mkdir -p $dir/modules/10-x $dir/packages $dir/tests "$PALETTES_DIR"
       printf a > $dir/modules/10-x/install.bash; printf b > $dir/packages/apt.base.txt
       printf c > $dir/tests/lib_shpec.bash; before=$(bootstrap::inputs_checksum $dir)'
-    alias teardown='rm -rf $dir'
+    alias teardown='rm -rf $dir "$PALETTES_DIR"'
+
+    it 'changes when a palette changes'
+      printf 'A=1\n' > "$PALETTES_DIR/a.env"
+      first=$(bootstrap::inputs_checksum $dir)
+      printf 'A=2\n' > "$PALETTES_DIR/a.env"
+      assert unequal "$first" "$(bootstrap::inputs_checksum $dir)"
+    ti
 
     it 'changes when a module or a package list changes, and ignores the tests'
       printf changed > $dir/tests/lib_shpec.bash
@@ -110,6 +118,19 @@ describe 'bootstrap lib'
       module=$(bootstrap::inputs_checksum $dir)
       [[ $tests_only == "$before" && $list != "$before" && $module != "$list" ]]
       assert equal 0 $?
+    ti
+  end_describe
+
+  describe bootstrap::palette_values
+    alias setup='mkdir -p "$PALETTES_DIR"'
+    alias teardown='rm -r "$PALETTES_DIR"'
+
+    it 'prints each non-empty value of the key once, across the palettes'
+      printf "KEY=a\nOTHER=x\n" > "$PALETTES_DIR/one.env"
+      printf "KEY='b c'\n" > "$PALETTES_DIR/two.env"
+      printf "KEY=a\n" > "$PALETTES_DIR/three.env"
+      printf "KEY=\n" > "$PALETTES_DIR/four.env"
+      assert equal $'a\nb c' "$(bootstrap::palette_values KEY)"
     ti
   end_describe
 

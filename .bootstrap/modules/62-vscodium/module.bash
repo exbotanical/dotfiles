@@ -1,4 +1,5 @@
-# Installs the pinned VSCodium extensions that are not installed at their pinned version.
+# Installs the pinned VSCodium extensions that are not installed at their pinned version: those of
+# the vscodium package lists, and the color theme extension of every palette.
 readonly OPEN_VSX_API=https://open-vsx.org/api
 
 module::applies () {
@@ -14,7 +15,7 @@ module::install () {
     else
       codium --install-extension "$extension"
     fi
-  done < <(bootstrap::packages vscodium)
+  done < <(extensions)
 }
 
 # Reports each pinned extension whose latest Open VSX version differs from its pin. The API serves
@@ -22,7 +23,7 @@ module::install () {
 module::outdated () {
   local extension name
   local -a pins args=()
-  mapfile -t pins < <(bootstrap::packages vscodium)
+  mapfile -t pins < <(extensions)
   ((${#pins[@]} > 0)) || return 0
 
   work=$(mktemp -d)
@@ -37,4 +38,9 @@ module::outdated () {
     name=${extension%@*}
     bootstrap::report_outdated "$name" "${extension##*@}" "$(jq -r '.version // empty' "$work/$name.json" 2> /dev/null)"
   done
+}
+
+extensions () {
+  bootstrap::packages vscodium
+  bootstrap::palette_values VSCODIUM_EXTENSION
 }

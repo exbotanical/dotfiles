@@ -97,9 +97,11 @@ assert_tmux_plugins () {
   while read -r plugin; do
     assert_dir "$HOME/.tmux/plugins/${plugin##*/}"
   done < <(
+    # shellcheck source=../.bootstrap/lib.bash
+    source "$REPO/.bootstrap/lib.bash"
     # shellcheck source=../.bootstrap/modules/97-tmux-plugins/module.bash
-    REPO_DIR=$REPO source "$REPO/.bootstrap/modules/97-tmux-plugins/module.bash"
-    tmux_plugins "$TMUX_DIR"
+    source "$REPO/.bootstrap/modules/97-tmux-plugins/module.bash"
+    tmux_plugins
   )
 }
 
