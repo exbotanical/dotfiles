@@ -10,6 +10,7 @@ gitconfig.tmpl          ~/.cache/theme/gitconfig
 lsd.yaml.tmpl           ~/.config/lsd/colors.yaml
 palette.sh.tmpl         ~/.cache/theme/palette.sh
 prompt.omp.json.tmpl    ~/.cache/theme/prompt.omp.json
+rmpc.ron.tmpl           ~/.cache/theme/rmpc.ron
 rofi.rasi.tmpl          ~/.config/rofi/palette.rasi
 tmux.conf.tmpl          ~/.cache/theme/tmux.conf
 vim.vim.tmpl            ~/.cache/theme/vim.vim

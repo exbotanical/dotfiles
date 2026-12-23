@@ -29,6 +29,7 @@ redshift
 shutter
 xclip
 xdotool
+xorg-xsetroot
 wget
 wireplumber
 xsettingsd
