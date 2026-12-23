@@ -8,3 +8,8 @@ make
 tar
 unzip
 vim-enhanced
+
+# The theme script reads the palettes with jq and with the tomlq of pip.base.txt's yq, which
+# 21-pip installs with python3-pip
+jq
+python3-pip
