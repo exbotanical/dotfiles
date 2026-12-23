@@ -3,3 +3,6 @@ set -g @plugin '%{ palette.tmux.plugin }'
 {% for name, value in palette.tmux.options | items %}
 set -g %{ name } %{ value }
 {% endfor %}
+# The colors of the Dracula plugin in the palette's roles, which for the dracula palette are its own;
+# other plugins ignore the option.
+set -g @dracula-colors "white='%{ palette.colors.text }' gray='%{ palette.colors.bg }' dark_gray='%{ palette.colors.bar_bg }' light_purple='%{ palette.colors.blue }' dark_purple='%{ palette.colors.overlay }' cyan='%{ palette.colors.cyan }' green='%{ palette.colors.green }' orange='%{ palette.colors.orange }' red='%{ palette.colors.red }' pink='%{ palette.colors.blush }' yellow='%{ palette.colors.yellow }'"

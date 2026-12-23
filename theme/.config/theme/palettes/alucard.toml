@@ -1,51 +1,15 @@
-# Alucard, Dracula with the colors below changed. theme uses the default palette when no palette is
-# selected.
+# Alucard, Dracula with its purple (#bd93f9) replaced by a pastel pink. The dark shade is 82% of
+# the pink's RGB, as theme import derives every *_dark role, and the bright shade adds Dracula's
+# step from its purple to its bright purple (#d6acff) in OKLCH lightness and relative chroma. theme
+# uses the default palette when no palette is selected.
 extends = 'dracula'
 default = true
 
 [colors]
-  surface = '#4c566a'
-  overlay = '#6c7086'
-  muted = '#9399b2'
-  subtext = '#a6adc8'
-  subtext_bright = '#bac2de'
-  red_dark = '#c95151'
-  green = '#a3f9b8'
-  teal = '#8fbcbb'
-  cyan = '#99d1d8'
-  cyan_dark = '#94bbbb'
-  blue = '#73b7c6'
-  blue_dark = '#609aa7'
-  sapphire = '#3faee2'
-  blush = '#f2cdcd'
+  blue = '#e6b2cf'
+  blue_dark = '#bd92aa'
+  sapphire = '#f7cbe4'
 
 [terminal]
-  black = '#000000'
-  green = '#69ff94'
-  yellow = '#ffffa5'
-  blue = '#f9bc93'
-  cyan = '#99d1d8'
-  white = '#bfbfbf'
-  bright_black = '#4d4d4d'
-  bright_red = '#ff6e67'
-  bright_green = '#5af78e'
-  bright_yellow = '#f4f99d'
-  bright_blue = '#caa9fa'
-  bright_magenta = '#ff92d0'
-  bright_cyan = '#9aedfe'
-  bright_white = '#e6e6e6'
-
-[prompt]
-  # The palette of the former ghost prompt. Its language segments had no background, which the
-  # empty green keeps.
-  arrow_1 = '#b6fe42'
-  arrow_2 = '#ff7f81'
-  arrow_3 = '#88ecf9'
-  bg_base = '#eca5a5'
-  bg_filepath = '#b7cdd0'
-  bg_modified = '#fddf9f'
-  bg_stable = '#a3f9b8'
-  bg_unstable = '#e67e80'
-  cyan = '#7fbbb3'
-  green = ''
-  text = '#3B4252'
+  blue = '#e6b2cf'
+  bright_blue = '#f7cbe4'
