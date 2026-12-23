@@ -105,6 +105,7 @@ describe 'theme'
           value=$(palette_value fixture "$path")
           case $filter in
             rgb) value=$(printf '[%d, %d, %d]' "0x${value:1:2}" "0x${value:3:2}" "0x${value:5:2}") ;;
+            channels) value=$(printf '%d, %d, %d' "0x${value:1:2}" "0x${value:3:2}" "0x${value:5:2}") ;;
             tmux) value="set -g @fixture $(palette_value fixture "$path.\"@fixture\"")" ;;
           esac
           grep -qF -- "$value" "$output"
@@ -210,6 +211,30 @@ describe 'theme'
       colorscheme=$(palette_value fixture vim.colorscheme)
       assert equal "$(printf 'call plug#("user/%s", {"as": "%s"})\n' one "$colorscheme" two \
         "$colorscheme")" "$(< "$home/.cache/theme/vim-plugins.vim")"
+    ti
+
+    it 'copies the Obsidian snippet into each vault that a registry lists and enables it once'
+      write_palette "$home" fixture
+      printf 'fixture\n' > "$home/.config/theme"
+      native=$home/vaults/native flatpak=$home/vaults/flatpak bare=$home/vaults/bare
+      mkdir -p "$native/.obsidian" "$flatpak/.obsidian" "$bare" "$home/.config/obsidian" \
+        "$home/.var/app/md.obsidian.Obsidian/config/obsidian"
+      printf '{"accentColor": "#123456", "enabledCssSnippets": ["other"]}\n' \
+        > "$native/.obsidian/appearance.json"
+      printf '{"vaults": {"a": {"path": "%s"}, "b": {"path": "%s"}}}\n' "$native" "$bare" \
+        > "$home/.config/obsidian/obsidian.json"
+      printf '{"vaults": {"c": {"path": "%s"}}}\n' "$flatpak" \
+        > "$home/.var/app/md.obsidian.Obsidian/config/obsidian/obsidian.json"
+      theme render
+      theme render
+
+      cmp -s "$home/.cache/theme/obsidian.css" "$native/.obsidian/snippets/palette.css"
+      assert equal 0 $?
+      assert equal '{"accentColor":"#123456","enabledCssSnippets":["other","palette"]}' \
+        "$(jq -c . "$native/.obsidian/appearance.json")"
+      assert equal '{"enabledCssSnippets":["palette"]}' "$(jq -c . "$flatpak/.obsidian/appearance.json")"
+      assert file_present "$flatpak/.obsidian/snippets/palette.css"
+      assert file_absent "$bare/.obsidian"
     ti
 
     it 'sets only the colorTheme line of the VSCodium settings, through their link into the repo'

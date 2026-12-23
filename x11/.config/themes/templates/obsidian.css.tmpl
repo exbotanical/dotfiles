@@ -1,0 +1,52 @@
+/*
+ * The Obsidian colors of the selected palette, as the CSS variables of Obsidian's dark mode
+ * (https://docs.obsidian.md/Reference/CSS+variables/Foundations/Colors). The theme script copies
+ * this file into the snippets folder of each vault that Obsidian lists, as palette.css, and enables
+ * it there. The accent replaces the accent color of Settings > Appearance.
+ */
+.theme-dark {
+  --color-base-00: %{colors.bar_bg};
+  --color-base-05: color-mix(in oklch, %{colors.bar_bg} 90%, %{colors.bg});
+  --color-base-10: color-mix(in oklch, %{colors.bar_bg} 80%, %{colors.bg});
+  --color-base-20: color-mix(in oklch, %{colors.bar_bg} 65%, %{colors.bg});
+  --color-base-25: color-mix(in oklch, %{colors.bar_bg} 45%, %{colors.bg});
+  --color-base-30: %{colors.bg};
+  --color-base-35: %{colors.surface};
+  --color-base-40: %{colors.overlay};
+  --color-base-50: %{colors.muted};
+  --color-base-60: %{colors.subtext};
+  --color-base-70: %{colors.subtext_bright};
+  --color-base-100: %{colors.text};
+
+  --color-red: %{colors.red};
+  --color-orange: %{colors.orange};
+  --color-yellow: %{colors.yellow};
+  --color-green: %{colors.green};
+  --color-cyan: %{colors.cyan};
+  --color-blue: %{colors.blue};
+  --color-purple: %{terminal.magenta};
+  --color-pink: %{colors.blush};
+  /* Obsidian before 1.13 mixes the extended colors from these. */
+  --color-red-rgb: %{colors.red | channels};
+  --color-orange-rgb: %{colors.orange | channels};
+  --color-yellow-rgb: %{colors.yellow | channels};
+  --color-green-rgb: %{colors.green | channels};
+  --color-cyan-rgb: %{colors.cyan | channels};
+  --color-blue-rgb: %{colors.blue | channels};
+  --color-purple-rgb: %{terminal.magenta | channels};
+  --color-pink-rgb: %{colors.blush | channels};
+
+  --color-accent: %{colors.green};
+  --color-accent-1: %{colors.teal};
+  --color-accent-2: %{colors.cyan};
+  --interactive-accent: %{colors.green};
+  --interactive-accent-hover: %{colors.teal};
+  --text-accent: %{colors.green};
+  --text-accent-hover: %{colors.teal};
+  --text-on-accent: %{colors.bar_bg};
+  --text-selection: color-mix(in oklch, %{colors.blue} 30%, transparent);
+  --text-highlight-bg: color-mix(in oklch, %{colors.yellow} 35%, transparent);
+  --text-error: %{colors.red};
+  --text-warning: %{colors.orange};
+  --text-success: %{colors.green};
+}

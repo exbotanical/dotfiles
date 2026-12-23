@@ -15,6 +15,9 @@ readonly TEMPLATES_DIR=$THEMES_DIR/templates
 readonly SELECTION_FILE=$CONFIG_DIR/theme
 readonly CACHE_DIR=$HOME/.cache/theme
 readonly VSCODIUM_SETTINGS=$CONFIG_DIR/VSCodium/User/settings.json
+# The vault lists of a native Obsidian and of the Flatpak.
+readonly OBSIDIAN_REGISTRIES=("$CONFIG_DIR/obsidian/obsidian.json"
+  "$HOME/.var/app/md.obsidian.Obsidian/config/obsidian/obsidian.json")
 
 # Turns the array of parsed palettes into an object of name to palette, each merged over the
 # palettes it extends. A palette's default flag stays its own.
@@ -33,11 +36,12 @@ readonly RESOLVE_JQ
 
 # Replaces each %{path} of $template with the palette's value at that dotted path, and each
 # %{path | filter} with what the filter makes of the value: rgb turns #rrggbb into [r, g, b],
-# and tmux turns a table into one `set -g name value` line per entry.
+# channels into r, g, b, and tmux turns a table into one `set -g name value` line per entry.
 read -r -d '' RENDER_JQ << 'EOF'
 def byte: explode | map(if . >= 97 then . - 87 elif . >= 65 then . - 55 else . - 48 end)
   | .[0] * 16 + .[1];
 def rgb: ltrimstr("#") | "[\(.[0:2] | byte), \(.[2:4] | byte), \(.[4:6] | byte)]";
+def channels: ltrimstr("#") | "\(.[0:2] | byte), \(.[2:4] | byte), \(.[4:6] | byte)";
 def tmux: to_entries | map("set -g \(.key) \(.value)") | join("\n");
 $template | gsub("%\\{(?<path>[a-z0-9_.]+)( *\\| *(?<filter>[a-z]+))?\\}";
   .path as $path | .filter as $filter
@@ -45,6 +49,7 @@ $template | gsub("%\\{(?<path>[a-z0-9_.]+)( *\\| *(?<filter>[a-z]+))?\\}";
   | if $value == null then error("\($path) is unset") else . end
   | if $filter == null then $value | tostring
     elif $filter == "rgb" then $value | rgb
+    elif $filter == "channels" then $value | channels
     elif $filter == "tmux" then $value | tmux
     else error("no filter \($filter)")
     end)
@@ -178,6 +183,30 @@ set_vscodium_theme () {
     "$VSCODIUM_SETTINGS" || die "theme: editing $VSCODIUM_SETTINGS failed"
 }
 
+# Copies the rendered Obsidian snippet into each vault that an Obsidian registry lists, as
+# .obsidian/snippets/palette.css, and adds palette to the enabled snippets of the vault's
+# appearance.json when it is not there.
+install_obsidian_snippets () {
+  local registry vault appearance
+  for registry in "${OBSIDIAN_REGISTRIES[@]}"; do
+    [[ -f $registry ]] || continue
+    while read -r vault; do
+      [[ -d $vault/.obsidian ]] || continue
+      if ! mkdir -p "$vault/.obsidian/snippets" \
+        || ! cp "$CACHE_DIR/obsidian.css" "$vault/.obsidian/snippets/palette.css"; then
+        die "theme: writing the Obsidian snippet of $vault failed"
+      fi
+      appearance=$vault/.obsidian/appearance.json
+      [[ -f $appearance ]] || printf '{}\n' > "$appearance"
+      jq -e '.enabledCssSnippets // [] | index("palette")' "$appearance" > /dev/null && continue
+      if ! jq '.enabledCssSnippets = ((.enabledCssSnippets // []) + ["palette"])' "$appearance" \
+        > "$appearance.part" || ! mv "$appearance.part" "$appearance"; then
+        die "theme: enabling the Obsidian snippet in $appearance failed"
+      fi
+    done < <(jq -r '.vaults[]?.path' "$registry")
+  done
+}
+
 # Renders every template into a staging directory before it moves any into place, so a palette
 # that leaves a referenced value unset keeps the previous theme whole.
 render () {
@@ -206,6 +235,7 @@ render () {
   done
   mv "$Staging/vim-plugins.vim" "$CACHE_DIR/vim-plugins.vim" \
     || die 'theme: writing vim-plugins.vim failed'
+  install_obsidian_snippets
   set_vscodium_theme "$(jq -r '.vscodium.theme // empty' <<< "$palette")"
 }
 
@@ -252,8 +282,8 @@ reload_dunst () {
 reload_programs () {
   if running xsettingsd; then pkill -HUP -x -u "$UID" xsettingsd; fi
   # i3 and the root window load the X cursor theme only when they start, so i3 restarts in place,
-  # keeping its windows, and xsetroot resets the root window's cursor. Other open programs keep their
-  # cursor until they restart.
+  # keeping its windows, and xsetroot resets the root window's cursor. Other open programs keep
+  # their cursor until they restart.
   if running i3; then i3-msg -q restart; fi
   xsetroot -cursor_name left_ptr
   if running dunst; then reload_dunst; fi
