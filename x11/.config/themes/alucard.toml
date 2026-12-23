@@ -1,39 +1,52 @@
-# Alucard, Dracula with the colors below changed. The theme script uses the default palette when
+# Alucard, Dracula in a hazy pastel. Every accent shares one OKLCH lightness (0.82) at about half
+# of Dracula's chroma (0.07 to 0.09 against 0.12 to 0.22), with hues spaced around the wheel so each
+# stays distinct; the neutrals are a low-chroma lavender grey (hue 290) with a lifted background.
+# Dracula's purple becomes a periwinkle blue (hue 260) and a soft lavender magenta. Text keeps 11:1
+# contrast on the background, and the comment grey keeps Dracula's 3:1. The upstream GTK, icon,
+# vim, VSCodium, and delta themes stay Dracula's. The theme script uses the default palette when
 # ~/.config/theme names none.
 extends = 'dracula'
 default = true
 
 [colors]
-  surface = '#4c566a'
-  overlay = '#6c7086'
-  muted = '#9399b2'
-  subtext = '#a6adc8'
-  subtext_bright = '#bac2de'
-  red_dark = '#c95151'
-  green = '#a3f9b8'
-  teal = '#8fbcbb'
-  cyan = '#99d1d8'
-  cyan_dark = '#94bbbb'
-  blue = '#73b7c6'
-  blue_dark = '#609aa7'
-  sapphire = '#3faee2'
-  blush = '#f2cdcd'
+  bar_bg = '#2d2c38'
+  bg = '#424050'
+  surface = '#555364'
+  overlay = '#7a788b'
+  muted = '#9896a8'
+  subtext = '#b0afbd'
+  subtext_bright = '#cdccd7'
+  text = '#e9e6ef'
+  red = '#f2a6a8'
+  red_dark = '#c78384'
+  orange = '#eeb88c'
+  yellow = '#e3d99c'
+  green = '#98d9ae'
+  teal = '#8bd4ca'
+  cyan = '#8fd0e1'
+  cyan_dark = '#68a3b1'
+  blue = '#9ab9eb'
+  blue_dark = '#7793c1'
+  sapphire = '#7ba9d8'
+  blush = '#e6b2cf'
 
 [terminal]
-  black = '#000000'
-  green = '#69ff94'
-  yellow = '#ffffa5'
-  blue = '#f9bc93'
-  cyan = '#99d1d8'
-  white = '#bfbfbf'
-  bright_black = '#4d4d4d'
-  bright_red = '#ff6e67'
-  bright_green = '#5af78e'
-  bright_yellow = '#f4f99d'
-  bright_blue = '#caa9fa'
-  bright_magenta = '#ff92d0'
-  bright_cyan = '#9aedfe'
-  bright_white = '#e6e6e6'
+  black = '#1f1e26'
+  red = '#e7989a'
+  green = '#8bd0a3'
+  yellow = '#ded392'
+  blue = '#92b2e8'
+  magenta = '#c3a3d2'
+  cyan = '#82cbd8'
+  white = '#cdccd7'
+  bright_black = '#747283'
+  bright_red = '#fbbbbb'
+  bright_green = '#b1e7c2'
+  bright_yellow = '#efe6b1'
+  bright_blue = '#b3cffc'
+  bright_magenta = '#dec2ec'
+  bright_cyan = '#aae3ed'
+  bright_white = '#f2f1f6'
 
 [prompt]
   # The palette of the former ghost prompt. Its language segments had no background, which the
@@ -49,3 +62,7 @@ default = true
   cyan = '#7fbbb3'
   green = ''
   text = '#3B4252'
+
+# The tmux status line in the palette above, in the color variables of the Dracula plugin.
+[tmux.options]
+  '@dracula-colors' = "\"white='#e9e6ef' gray='#424050' dark_gray='#2d2c38' light_purple='#9ab9eb' dark_purple='#7a788b' cyan='#8fd0e1' green='#98d9ae' orange='#eeb88c' red='#f2a6a8' pink='#e6b2cf' yellow='#e3d99c'\""
