@@ -14,6 +14,7 @@
 # With a user manager, each run then reloads it, enables and restarts beets-manager.service, which serves the
 # beets-manager web app on 127.0.0.1 (systemd/.config/systemd/user/beets-manager.service), and enables
 # lingering, which starts the user manager at boot and keeps the service running without a session.
+# 91-local-sites serves the web app at http://beets-manager through Caddy on 127.0.0.1 port 80.
 # <CLI>_REF (for example BEETS_MANAGER_REF=feat/web-ui) installs that branch, tag, or commit in place of HEAD.
 # A run stops before it reinstalls beets-manager while the web app has an import run planning, in review,
 # or importing, because the restart would end it; BEETS_MANAGER_PORT names the app's port (default 8338).

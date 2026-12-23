@@ -56,6 +56,10 @@ papirus-icon-theme
 sassc
 gnome-themes-extra
 
+# Local sites: Caddy serves each site of 91-local-sites, such as http://beets-manager, on 127.0.0.1
+# port 80.
+caddy
+
 # Music library: beets, the dependencies of the discogs and chroma metadata sources, exfatprogs,
 # android-tools, and uv. 94-beets installs beets-manager with uv; exfatprogs provides fsck.exfat and
 # mkfs.exfat for the FiiO M21's exFAT microSD card when it is in a card reader; android-tools provides

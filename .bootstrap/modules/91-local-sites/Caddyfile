@@ -1,0 +1,10 @@
+# 91-local-sites installs this file in place of the Caddyfile of the Arch caddy package, whose
+# catch-all http:// site serves a welcome page on port 80 of every interface. Each site in
+# conf.d binds 127.0.0.1 only.
+{
+	# The admin API listens on a unix socket in /run/caddy, which only caddy:caddy can enter, in
+	# place of TCP port 2019 on localhost, which every local process can reach.
+	admin "unix//run/caddy/admin.socket"
+}
+
+import /etc/caddy/conf.d/*
