@@ -21,7 +21,7 @@ command -v "$LOCKER" > /dev/null || LOCKER=i3lock
   --ringwrong-color=$RED$ALPHA \
   --ring-color=$OVERLAY$ALPHA \
   --line-uses-ring \
-  --keyhl-color=$COLOR5$ALPHA \
+  --keyhl-color=$MAGENTA$ALPHA \
   --bshl-color=$ORANGE$ALPHA \
   --separator-color=$BG$ALPHA \
   --verif-color=$GREEN \

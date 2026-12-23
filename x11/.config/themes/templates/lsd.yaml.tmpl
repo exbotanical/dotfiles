@@ -1,25 +1,25 @@
 # The colors that lsd reads from its config directory, as [r, g, b] lists.
-user: ${CYAN_RGB}
-group: ${TEXT_RGB}
+user: %{colors.cyan | rgb}
+group: %{colors.text | rgb}
 permission:
-  read: ${BLUE_RGB}
-  write: ${COLOR5_RGB}
-  exec: ${CYAN_RGB}
-  exec-sticky: ${CYAN_RGB}
-  no-access: ${RED_RGB}
+  read: %{colors.blue | rgb}
+  write: %{terminal.magenta | rgb}
+  exec: %{colors.cyan | rgb}
+  exec-sticky: %{colors.cyan | rgb}
+  no-access: %{colors.red | rgb}
 date:
-  hour-old: ${SUBTEXT_RGB}
-  day-old: ${OVERLAY_RGB}
-  older: ${BG_RGB}
+  hour-old: %{colors.subtext | rgb}
+  day-old: %{colors.overlay | rgb}
+  older: %{colors.bg | rgb}
 size:
-  none: ${BG_RGB}
-  small: ${GREEN_RGB}
-  medium: ${ORANGE_RGB}
-  large: ${RED_RGB}
+  none: %{colors.bg | rgb}
+  small: %{colors.green | rgb}
+  medium: %{colors.orange | rgb}
+  large: %{colors.red | rgb}
 inode:
-  valid: ${TEXT_RGB}
-  invalid: ${RED_RGB}
+  valid: %{colors.text | rgb}
+  invalid: %{colors.red | rgb}
 links:
-  valid: ${CYAN_RGB}
-  invalid: ${RED_RGB}
-tree-edge: ${BLUE_RGB}
+  valid: %{colors.cyan | rgb}
+  invalid: %{colors.red | rgb}
+tree-edge: %{colors.blue | rgb}

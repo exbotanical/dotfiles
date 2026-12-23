@@ -3,7 +3,7 @@
 # package, or delta; neither distro packages the others under these names. Cursors go to ~/.icons
 # because libXcursor searches ~/.icons:/usr/share/icons:/usr/share/pixmaps by default; icons go
 # to ~/.local/share/icons, which GTK searches.
-readonly THEMES_DIR=$HOME/.themes
+readonly GTK_THEMES_DIR=$HOME/.themes
 readonly ICONS_DIR=$HOME/.local/share/icons
 readonly CURSORS_DIR=$HOME/.icons
 
@@ -15,19 +15,21 @@ module::install () {
   work=
   trap 'rm -rf "${work:-}"' EXIT
 
-  local palette
+  local kind theme top url build dir
   local -a delta_themes=()
-  for palette in "$PALETTES_DIR"/*.env; do
-    # shellcheck source=../../../x11/.config/themes/alucard.env
-    source "$palette"
-    install_theme "$THEMES_DIR/$GTK_THEME" "$GTK_THEME_DIR" "$GTK_THEME_URL" "$GTK_THEME_BUILD"
-    install_theme "$ICONS_DIR/$ICON_THEME" "$ICON_THEME_DIR" "$ICON_THEME_URL"
-    install_theme "$CURSORS_DIR/$CURSOR_THEME" "$CURSOR_THEME_DIR" "$CURSOR_THEME_URL"
-    if [[ -n $DELTA_THEME_URL ]]; then
-      install_bat_theme "$DELTA_THEME" "$DELTA_THEME_URL"
-      delta_themes+=("$DELTA_THEME")
-    fi
-  done
+  while IFS=$'\t' read -r kind theme top url build; do
+    case $kind in
+      gtk) dir=$GTK_THEMES_DIR ;;
+      icons) dir=$ICONS_DIR ;;
+      cursor) dir=$CURSORS_DIR ;;
+    esac
+    install_theme "$dir/$theme" "$top" "$url" "$build"
+  done < <(desktop_themes)
+
+  while IFS=$'\t' read -r theme url; do
+    install_bat_theme "$theme" "$url"
+    delta_themes+=("$theme")
+  done < <(delta_themes)
   ((${#delta_themes[@]} == 0)) || build_bat_cache "${delta_themes[@]}"
 }
 
@@ -40,19 +42,20 @@ module::outdated () {
     repo=${BASH_REMATCH[1]}
     tag=${BASH_REMATCH[2]}
     bootstrap::report_outdated "$repo" "$tag" "$(bootstrap::latest_tag "https://github.com/$repo")"
-  done < <(theme_urls)
+  done < <(desktop_themes | cut -f4 | sort -u)
 }
 
-# Prints each theme URL of the palettes once.
-theme_urls () {
-  local palette
-  for palette in "$PALETTES_DIR"/*.env; do
-    (
-      # shellcheck source=../../../x11/.config/themes/alucard.env
-      source "$palette"
-      printf '%s\n' "$GTK_THEME_URL" "$ICON_THEME_URL" "$CURSOR_THEME_URL"
-    )
-  done | sort -u
+# Prints, once each, the kind, name, directory in its zip, zip URL, and build command of every GTK,
+# icon, and cursor theme that a palette downloads, separated by tabs.
+desktop_themes () {
+  bootstrap::palettes | jq -r '[.[] | ("gtk", "icons", "cursor") as $kind | .[$kind] | select(.url)
+    | [$kind, .theme, .dir, .url, (.build // "")]] | unique[] | @tsv'
+}
+
+# Prints, once each, the name and tmTheme URL of every delta theme that a palette downloads,
+# separated by a tab.
+delta_themes () {
+  bootstrap::palettes | jq -r '[.[] | .delta | select(.url)] | unique[] | [.theme, .url] | @tsv'
 }
 
 # Downloads the zip at $3 and moves its directory $2 to $1, unless $1 exists or the theme has no

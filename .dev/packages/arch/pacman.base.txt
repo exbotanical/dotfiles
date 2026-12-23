@@ -11,5 +11,6 @@ vim
 # install-root.bash compares the installed copies with cmp
 diffutils
 
-# make install renders the theme, whose prompt the theme script writes with jq
+# make install renders the theme, whose palettes the theme script reads with tomlq and jq
 jq
+yq

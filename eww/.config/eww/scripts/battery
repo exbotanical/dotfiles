@@ -14,7 +14,7 @@ readonly LOW_NOTIFY_INTERVAL=30
 readonly LOW_NOTIFICATION_ID=9994
 
 # RED, YELLOW, GREEN, and BLUE come from the selected theme, which the theme script writes.
-# shellcheck source=../../../../x11/.config/themes/alucard.env
+# shellcheck source=../../../../x11/.config/themes/templates/palette.sh.tmpl
 source "$HOME/.cache/theme/palette.sh"
 
 # Prints the time until empty (discharging) or full (charging) as H:MM, or nothing when the

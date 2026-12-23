@@ -3,8 +3,7 @@
 # until after the subsequent condition.
 
 # X session setup. Sourced by the display manager's Xsession and by .xinitrc prior to starting i3.
-# Applies the X, GTK, and Qt themes of the selected palette: ~/.config/theme names one of
-# ~/.config/themes/*.env, and the theme script switches it.
+# Renders the selected theme with the theme script, then applies its X, GTK, and Qt themes.
 # Then, applies themeing overlay values from the current machine's profile (found under ~/.config/machines/).
 
 # The remainder of this file is bash.
@@ -20,22 +19,26 @@ fi
 # we run the entire setup in the following function scope,
 # whose locals store all the vars sourced from our two settings files.
 xprofile::main () {
-  local config=$HOME/.config machine theme
+  local config=$HOME/.config machine
+  local palette=$HOME/.cache/theme/palette.sh
   local -a names
 
   # shellcheck source=.config/machines/select.bash
   source "$config/machines/select.bash"
 
   machine=$(machines_select "$config/machines" "$(cat "$config/machine" 2> /dev/null)")
-  theme=$(machines_select "$config/themes" "$(cat "$config/theme" 2> /dev/null)")
+
+  # The theme script writes the theme file of each program, among them the palette as shell
+  # variables, and the X resources from which i3 reads its colors with set_from_resource.
+  "$HOME/.local/bin/theme" render
 
   mapfile -t names < <(sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p' \
-    "$config/themes/$theme.env" "$config/machines/$machine.env")
+    "$palette" "$config/machines/$machine.env")
 
   local "${names[@]}"
 
-  # shellcheck source=.config/themes/alucard.env
-  source "$config/themes/$theme.env"
+  # shellcheck source=.config/themes/templates/palette.sh.tmpl
+  source "$palette"
   # Note: the following shellcheck source doesn't need to be the exact machine profile we're loading;
   # it just needs to be one that has the largest superset of possible values for LSP inference.
   # shellcheck source=.config/machines/eve.env
@@ -70,9 +73,6 @@ Xcursor.size: $CURSOR_SIZE
 i3wm.font_size: $I3_FONT_SIZE
 EOF
 
-  # The theme script writes the palette file of each program, including the X resources from which
-  # i3 reads its colors with set_from_resource.
-  "$HOME/.local/bin/theme" render
   xrdb -merge "$HOME/.cache/theme/xresources"
 
   # Generate the config file passed to xsettingsd when started in our i3 config.

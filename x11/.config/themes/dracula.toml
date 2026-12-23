@@ -1,0 +1,103 @@
+# Dracula (https://draculatheme.com), imported with theme import from the base24 scheme of
+# tinted-theming (https://github.com/tinted-theming/schemes/blob/3fa37f7b72d332b406fdc254008ed6d6b50efb4c/base24/dracula.yaml).
+
+# A file in ~/.config/assets.
+wallpaper = 'ghost.png'
+
+[colors]
+  bar_bg = '#282a36'
+  bg = '#44475a'
+  surface = '#6272a4'
+  overlay = '#6272a4'
+  muted = '#9ea8c7'
+  subtext = '#9ea8c7'
+  subtext_bright = '#f8f8f2'
+  text = '#f8f8f2'
+  red = '#ff5555'
+  red_dark = '#d14646'
+  orange = '#ffb86c'
+  yellow = '#f1fa8c'
+  green = '#50fa7b'
+  teal = '#8be9fd'
+  cyan = '#8be9fd'
+  cyan_dark = '#72bfcf'
+  blue = '#bd93f9'
+  blue_dark = '#9b79cc'
+  sapphire = '#d6acff'
+  blush = '#ff79c6'
+
+[terminal]
+  black = '#282a36'
+  red = '#ff5555'
+  green = '#50fa7b'
+  yellow = '#f1fa8c'
+  blue = '#bd93f9'
+  magenta = '#ff79c6'
+  cyan = '#8be9fd'
+  white = '#f8f8f2'
+  bright_black = '#6272a4'
+  bright_red = '#ff6e6e'
+  bright_green = '#69ff94'
+  bright_yellow = '#ffffa5'
+  bright_blue = '#d6acff'
+  bright_magenta = '#ff92df'
+  bright_cyan = '#a4ffff'
+  bright_white = '#ffffff'
+
+# The GTK, icon, and cursor themes that .xprofile applies and the bootstrap installs: the
+# directory name the session references, the zip that provides it, and the directory inside that
+# zip. A theme that the zip holds as source also sets build, the script in that directory that
+# builds it plus its arguments, to which the bootstrap adds --dest. A theme without a URL ships with
+# a package.
+[gtk]
+  theme = 'Dracula'
+  url = 'https://github.com/dracula/gtk/archive/master.zip'
+  dir = 'gtk-master'
+  # The colour scheme preference that libadwaita and Chromium-based applications read through the
+  # desktop portal, which takes it from this GSettings key.
+  color_scheme = 'prefer-dark'
+
+[icons]
+  theme = 'Dracula'
+  url = 'https://github.com/dracula/gtk/files/5214870/Dracula.zip'
+  dir = 'Dracula'
+
+[cursor]
+  theme = 'catppuccin-frappe-sapphire-cursors'
+  url = 'https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-frappe-sapphire-cursors.zip'
+  dir = 'catppuccin-frappe-sapphire-cursors'
+
+# The vim-plug plugin that provides the colorscheme and airline theme; vim installs the plugin of
+# every palette, under the colorscheme's name.
+[vim]
+  plugin = 'dracula/vim'
+  colorscheme = 'dracula'
+  airline = 'dracula'
+
+# The extension, pinned, that the bootstrap installs, and the colorTheme it provides.
+[vscodium]
+  extension = 'dracula-theme.theme-dracula@2.25.1'
+  theme = 'Dracula Theme'
+
+# The TPM plugin that draws the tmux status line, which the bootstrap installs, and its options.
+[tmux]
+  plugin = 'dracula/tmux'
+
+[tmux.options]
+  '@dracula-day-month' = true
+  '@dracula-show-timezone' = false
+  '@dracula-show-battery' = false
+  '@dracula-show-powerline' = true
+  '@dracula-refresh-rate' = 10
+  '@dracula-show-network' = false
+  '@dracula-show-left-sep' = '☾'
+  '@dracula-show-right-sep' = '☽'
+  '@dracula-show-left-icon' = 'session'
+  '@dracula-border-contrast' = true
+  '@dracula-ram-usage' = true
+  '@dracula-cpu-usage' = true
+
+# A syntax theme that delta lists with --list-syntax-themes. A theme that delta does not ship sets
+# url to the tmTheme file that the bootstrap adds to bat's themes, from whose cache delta reads it.
+[delta]
+  theme = 'Dracula'

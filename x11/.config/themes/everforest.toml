@@ -1,0 +1,88 @@
+# Everforest dark medium (https://github.com/sainnhe/everforest/blob/master/palette.md).
+
+# A file in ~/.config/assets.
+wallpaper = 'everforest.png'
+
+# Neutrals, darkest first: bg0, bg2, bg3, grey0, grey1, grey2, then fg twice. Accents:
+# Everforest has one shade per hue, so each *_dark is 82% of its hue's RGB, and the teal, cyan,
+# and blue roles share aqua and blue.
+[colors]
+  bar_bg = '#2d353b'
+  bg = '#3d484d'
+  surface = '#475258'
+  overlay = '#7a8478'
+  muted = '#859289'
+  subtext = '#9da9a0'
+  subtext_bright = '#d3c6aa'
+  text = '#d3c6aa'
+  red = '#e67e80'
+  red_dark = '#bd6769'
+  orange = '#e69875'
+  yellow = '#dbbc7f'
+  green = '#a7c080'
+  teal = '#83c092'
+  cyan = '#7fbbb3'
+  cyan_dark = '#689993'
+  blue = '#7fbbb3'
+  blue_dark = '#689993'
+  sapphire = '#7fbbb3'
+  blush = '#d699b6'
+
+# The terminal colors, as https://github.com/alacritty/alacritty-theme sets them in
+# themes/everforest_dark.toml.
+[terminal]
+  black = '#475258'
+  red = '#e67e80'
+  green = '#a7c080'
+  yellow = '#dbbc7f'
+  blue = '#7fbbb3'
+  magenta = '#d699b6'
+  cyan = '#83c092'
+  white = '#d3c6aa'
+  bright_black = '#475258'
+  bright_red = '#e67e80'
+  bright_green = '#a7c080'
+  bright_yellow = '#dbbc7f'
+  bright_blue = '#7fbbb3'
+  bright_magenta = '#d699b6'
+  bright_cyan = '#83c092'
+  bright_white = '#d3c6aa'
+
+# The Everforest GTK theme ships as source, which its install.sh builds with sassc; its icons ship
+# prebuilt in the same archive and inherit from Yaru.
+[gtk]
+  theme = 'Everforest-Dark-Medium'
+  url = 'https://github.com/Fausto-Korpsvart/Everforest-GTK-Theme/archive/9b8be4d6648ae9eaae3dd550105081f8c9054825.zip'
+  dir = 'Everforest-GTK-Theme-9b8be4d6648ae9eaae3dd550105081f8c9054825'
+  build = 'themes/install.sh --color dark --tweaks medium'
+  color_scheme = 'prefer-dark'
+
+[icons]
+  theme = 'Everforest-Dark'
+  url = 'https://github.com/Fausto-Korpsvart/Everforest-GTK-Theme/archive/9b8be4d6648ae9eaae3dd550105081f8c9054825.zip'
+  dir = 'Everforest-GTK-Theme-9b8be4d6648ae9eaae3dd550105081f8c9054825/icons/Everforest-Dark'
+
+# The alucard cursor in Catppuccin's green, the accent nearest Everforest's green.
+[cursor]
+  theme = 'catppuccin-frappe-green-cursors'
+  url = 'https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-frappe-green-cursors.zip'
+  dir = 'catppuccin-frappe-green-cursors'
+
+[vim]
+  plugin = 'sainnhe/everforest'
+  colorscheme = 'everforest'
+  airline = 'everforest'
+
+[vscodium]
+  extension = 'sainnhe.everforest@0.3.0'
+  theme = 'Everforest Dark'
+
+[tmux]
+  plugin = 'TanglingTreats/tmux-everforest'
+
+[tmux.options]
+  '@tmux-everforest' = 'dark-medium'
+
+[delta]
+  theme = 'Everforest Dark'
+  url = 'https://raw.githubusercontent.com/mhanberg/everforest-textmate/aa1850676e2c2908e7c5cf5ea7863b130fd65016/Everforest%20Dark/Everforest%20Dark.tmTheme'

@@ -6,13 +6,13 @@
 set -euo pipefail
 
 # The colors come from the selected theme, which the theme script writes.
-# shellcheck source=../../../../x11/.config/themes/alucard.env
+# shellcheck source=../../../../x11/.config/themes/templates/palette.sh.tmpl
 source "$HOME/.cache/theme/palette.sh"
 
 # The color of workspace N is COLORS[N % 10], so workspace 10 uses the first entry.
 readonly COLORS=("$CYAN" "$YELLOW" "$BLUE_DARK" "$SAPPHIRE" "$GREEN" "$TEAL" "$CYAN_DARK" "$BLUE" "$BLUSH" "$ORANGE")
 readonly EMPTY=$SURFACE
-readonly FOCUSED=$COLOR5
+readonly FOCUSED=$MAGENTA
 
 print_workspaces () {
   jq -nc \

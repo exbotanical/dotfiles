@@ -103,9 +103,9 @@ describe 'bootstrap lib'
     alias teardown='rm -rf $dir "$PALETTES_DIR"'
 
     it 'changes when a palette changes'
-      printf 'A=1\n' > "$PALETTES_DIR/a.env"
+      printf 'a = 1\n' > "$PALETTES_DIR/a.toml"
       first=$(bootstrap::inputs_checksum $dir)
-      printf 'A=2\n' > "$PALETTES_DIR/a.env"
+      printf 'a = 2\n' > "$PALETTES_DIR/a.toml"
       assert unequal "$first" "$(bootstrap::inputs_checksum $dir)"
     ti
 
@@ -125,12 +125,12 @@ describe 'bootstrap lib'
     alias setup='mkdir -p "$PALETTES_DIR"'
     alias teardown='rm -r "$PALETTES_DIR"'
 
-    it 'prints each non-empty value of the key once, across the palettes'
-      printf "KEY=a\nOTHER=x\n" > "$PALETTES_DIR/one.env"
-      printf "KEY='b c'\n" > "$PALETTES_DIR/two.env"
-      printf "KEY=a\n" > "$PALETTES_DIR/three.env"
-      printf "KEY=\n" > "$PALETTES_DIR/four.env"
-      assert equal $'a\nb c' "$(bootstrap::palette_values KEY)"
+    it 'prints each value at the path once, across the palettes and those they extend'
+      printf '[tmux]\nplugin = "a"\n' > "$PALETTES_DIR/one.toml"
+      printf 'extends = "one"\n' > "$PALETTES_DIR/two.toml"
+      printf '[tmux]\nplugin = "b c"\n' > "$PALETTES_DIR/three.toml"
+      printf '[vim]\nplugin = "d"\n' > "$PALETTES_DIR/four.toml"
+      assert equal $'a\nb c' "$(bootstrap::palette_values .tmux.plugin)"
     ti
   end_describe
 

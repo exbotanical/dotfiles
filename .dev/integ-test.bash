@@ -77,18 +77,23 @@ assert_unfolded () {
   assert_resolves_into_repo "$dir/$file"
 }
 
-# Asserts that the bootstrap installed each GTK, icon, and cursor theme that a palette names with a URL.
+# Asserts that the bootstrap installed each GTK, icon, and cursor theme that a palette downloads.
 assert_palette_themes () {
-  local palette
-  for palette in "$REPO"/x11/.config/themes/*.env; do
-    (
-      # shellcheck source=../x11/.config/themes/alucard.env
-      source "$palette"
-      [[ -z $GTK_THEME_URL ]] || assert_dir "$HOME/.themes/$GTK_THEME"
-      [[ -z $ICON_THEME_URL ]] || assert_dir "$HOME/.local/share/icons/$ICON_THEME"
-      [[ -z $CURSOR_THEME_URL ]] || assert_dir "$HOME/.icons/$CURSOR_THEME"
-    ) || exit 1
-  done
+  local kind theme dir
+  while IFS=$'\t' read -r kind theme _; do
+    case $kind in
+      gtk) dir=$HOME/.themes ;;
+      icons) dir=$HOME/.local/share/icons ;;
+      cursor) dir=$HOME/.icons ;;
+    esac
+    assert_dir "$dir/$theme"
+  done < <(
+    # shellcheck source=../.bootstrap/lib.bash
+    source "$REPO/.bootstrap/lib.bash"
+    # shellcheck source=../.bootstrap/modules/64-themes/module.bash
+    source "$REPO/.bootstrap/modules/64-themes/module.bash"
+    desktop_themes
+  )
 }
 
 # Asserts that the bootstrap cloned TPM and the plugin of every tmux theme.

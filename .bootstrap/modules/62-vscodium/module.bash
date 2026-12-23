@@ -42,5 +42,5 @@ module::outdated () {
 
 extensions () {
   bootstrap::packages vscodium
-  bootstrap::palette_values VSCODIUM_EXTENSION
+  bootstrap::palette_values .vscodium.extension
 }

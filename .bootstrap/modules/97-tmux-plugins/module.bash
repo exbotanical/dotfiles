@@ -1,4 +1,4 @@
-# Installs TPM, the plugins that tmux/.tmux.conf declares, and the TMUX_PLUGIN of every palette, so
+# Installs TPM, the plugins that tmux/.tmux.conf declares, and the tmux.plugin of every palette, so
 # the theme script switches tmux themes without a download. TPM's own install reads only the config
 # tmux loads, which names the plugin of one palette.
 readonly PLUGINS_DIR=$HOME/.tmux/plugins
@@ -30,6 +30,6 @@ module::outdated () {
 tmux_plugins () {
   {
     sed -n "s/^set -g @plugin '\([^']*\)'.*/\1/p" "$TMUX_CONF"
-    bootstrap::palette_values TMUX_PLUGIN
+    bootstrap::palette_values .tmux.plugin
   } | sort -u
 }

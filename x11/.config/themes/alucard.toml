@@ -1,0 +1,36 @@
+# Alucard, Dracula with the colors below changed. The theme script uses the default palette when
+# ~/.config/theme names none.
+extends = 'dracula'
+default = true
+
+[colors]
+  surface = '#4c566a'
+  overlay = '#6c7086'
+  muted = '#9399b2'
+  subtext = '#a6adc8'
+  subtext_bright = '#bac2de'
+  red_dark = '#c95151'
+  green = '#a3f9b8'
+  teal = '#8fbcbb'
+  cyan = '#99d1d8'
+  cyan_dark = '#94bbbb'
+  blue = '#73b7c6'
+  blue_dark = '#609aa7'
+  sapphire = '#3faee2'
+  blush = '#f2cdcd'
+
+[terminal]
+  black = '#000000'
+  green = '#69ff94'
+  yellow = '#ffffa5'
+  blue = '#f9bc93'
+  cyan = '#99d1d8'
+  white = '#bfbfbf'
+  bright_black = '#4d4d4d'
+  bright_red = '#ff6e67'
+  bright_green = '#5af78e'
+  bright_yellow = '#f4f99d'
+  bright_blue = '#caa9fa'
+  bright_magenta = '#ff92d0'
+  bright_cyan = '#9aedfe'
+  bright_white = '#e6e6e6'

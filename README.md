@@ -53,9 +53,9 @@ On a fresh Arch, Ubuntu, or AL2023 machine, clone the repo and run `make bootstr
 
 ## Themes
 
-- `theme set <name>` switches the desktop to the palette `x11/.config/themes/<name>.env` and reloads the running programs; `theme list` lists the palettes, and `~/.config/theme` records the selection.
-- A palette is a whole theme: its color roles, its terminal colors, its wallpaper, and the upstream GTK, icon, cursor, vim, VSCodium, tmux, and delta themes it uses, with the plugins and extensions that provide them. To add a theme, copy a palette, change its values, add its wallpaper to `assets/.config/assets/`, and run `make bootstrap`, which installs what every palette names.
-- Each file in `x11/.config/themes/templates/` is the theme file of one program, and `manifest` there names where `theme render` writes it, replacing each `${KEY}` with the palette's value. To theme another program, add a template and a manifest line. htop draws with the terminal's colors.
+- `theme set <name>` switches the desktop to the palette `x11/.config/themes/<name>.toml` and reloads the running programs; `theme list` lists the palettes, and `~/.config/theme` records the selection.
+- A palette is a whole theme: its color roles, its terminal colors, its wallpaper, and the upstream GTK, icon, cursor, vim, VSCodium, tmux, and delta themes it uses, with the plugins and extensions that provide them. A palette that sets `extends = "<name>"` inherits every value it does not set, so `alucard` is `dracula` with only its changed colors. To add a theme, write a palette, or start one with `theme import <scheme.yaml> <name>` from a [tinted-theming](https://github.com/tinted-theming/schemes) base24 or base16 scheme; add its wallpaper to `assets/.config/assets/`, and run `make bootstrap`, which installs what every palette names. `theme show <name>` prints a palette with what it inherits.
+- Each file in `x11/.config/themes/templates/` is the theme file of one program, and `manifest` there names where `theme render` writes it, replacing each `%{section.key}` with the palette's value. To theme another program, add a template and a manifest line. htop draws with the terminal's colors.
 - Brave follows the GTK theme once Settings > Appearance > Theme is set to GTK, which replaces any theme extension.
 
 ## Global NPM

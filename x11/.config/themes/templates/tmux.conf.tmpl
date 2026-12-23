@@ -1,3 +1,3 @@
 # The status line plugin and its options, which ~/.tmux.conf sources before TPM runs.
-set -g @plugin '${TMUX_PLUGIN}'
-${TMUX_OPTIONS}
+set -g @plugin '%{tmux.plugin}'
+%{tmux.options | tmux}

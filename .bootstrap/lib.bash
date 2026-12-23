@@ -5,6 +5,7 @@ readonly BOOTSTRAP_DIR="$(CDPATH= cd -- "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 readonly REPO_DIR="${BOOTSTRAP_DIR%/*}"
 readonly PACKAGES_DIR="${PACKAGES_DIR:-$BOOTSTRAP_DIR/packages}"
 readonly PALETTES_DIR="${PALETTES_DIR:-$REPO_DIR/x11/.config/themes}"
+readonly THEME_SCRIPT=$REPO_DIR/bash/.config/bash/scripts/theme.bash
 readonly OS_RELEASE="${OS_RELEASE:-/etc/os-release}"
 
 log () {
@@ -85,22 +86,20 @@ bootstrap::inputs_checksum () {
   {
     (cd "$1" && find . -type f -not -path './tests/*' -print0 \
       | LC_ALL=C sort -z | xargs -0 sha256sum)
-    (cd "$PALETTES_DIR" && find . -name '*.env' -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum)
+    (cd "$PALETTES_DIR" && find . -name '*.toml' -print0 \
+      | LC_ALL=C sort -z | xargs -0 -r sha256sum)
   } | sha256sum | cut -d' ' -f1
 }
 
-# Prints, once each, the non-empty values that the palettes in PALETTES_DIR give the key $1.
+# Prints the palettes of PALETTES_DIR as one JSON object of name to palette, each merged over the
+# palettes it extends, as `theme show` prints them.
+bootstrap::palettes () {
+  THEMES_DIR=$PALETTES_DIR bash "$THEME_SCRIPT" show
+}
+
+# Prints, once each, the values that the palettes give the jq path $1, such as .tmux.plugin.
 bootstrap::palette_values () {
-  local key=$1 palette
-  for palette in "$PALETTES_DIR"/*.env; do
-    (
-      # shellcheck source=../x11/.config/themes/alucard.env
-      source "$palette"
-      if [[ -n ${!key:-} ]]; then
-        printf '%s\n' "${!key}"
-      fi
-    )
-  done | sort -u
+  bootstrap::palettes | jq -r ".[] | $1 // empty" | sort -u
 }
 
 # Prints the file that records the inputs checksum of the last bootstrap run that succeeded.
