@@ -147,6 +147,22 @@ END
       [[ $PATH == *"$test_val:$test_val" ]];
       assert equal 1 $?
     ti
+
+    it 'moves a value that the PATH has later on to the front'
+      source "$InitUtilsLib"
+      cases=(
+        '/a:/b:/c|/c|/c:/a:/b'
+        '/a:/b:/c|/b|/b:/a:/c'
+        '/a:/b|/a|/a:/b'
+        '/a|/a|/a'
+        '/ab:/a|/a|/a:/ab'
+      )
+      for spec in "${cases[@]}"; do
+        IFS='|' read -r before value expected <<< "$spec"
+        result=$(PATH=$before; init::prepend_path "$value"; printf '%s' "$PATH")
+        assert equal "$spec $expected" "$spec $result"
+      done
+    ti
   end_describe
 
   describe 'export_builtin'

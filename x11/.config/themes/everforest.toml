@@ -86,3 +86,17 @@ wallpaper = 'everforest.png'
 [delta]
   theme = 'Everforest Dark'
   url = 'https://raw.githubusercontent.com/mhanberg/everforest-textmate/aa1850676e2c2908e7c5cf5ea7863b130fd65016/Everforest%20Dark/Everforest%20Dark.tmTheme'
+
+[prompt]
+  # The oh-my-posh palette, whose names the segments of templates/prompt.omp.json.tmpl reference.
+  arrow_1 = '#a7c080'
+  arrow_2 = '#e67e80'
+  arrow_3 = '#7fbbb3'
+  bg_base = '#d699b6'
+  bg_filepath = '#7fbbb3'
+  bg_modified = '#dbbc7f'
+  bg_stable = '#a7c080'
+  bg_unstable = '#e67e80'
+  cyan = '#7fbbb3'
+  green = '#a7c080'
+  text = '#2d353b'

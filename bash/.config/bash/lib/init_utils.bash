@@ -23,10 +23,14 @@ init::append_path () {
   declare -g PATH=$PATH:$1
 }
 
-# prepend_path prepends the given argument to the PATH
+# prepend_path puts the given argument first in the PATH, moving it there when the PATH already has
+# it, as the PATH that an X session passes to its shells does
 init::prepend_path () {
-  init::contains? "$PATH" $1 && return
-  declare -g PATH=$1:${PATH}
+  local rest=":$PATH:"
+  rest=${rest//:$1:/:}
+  rest=${rest#:}
+  rest=${rest%:}
+  declare -g PATH=$1${rest:+:$rest}
 }
 
 # export exports the key value pair, only using the value $2 if the

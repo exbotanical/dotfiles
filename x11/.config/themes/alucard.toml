@@ -34,3 +34,18 @@ default = true
   bright_magenta = '#ff92d0'
   bright_cyan = '#9aedfe'
   bright_white = '#e6e6e6'
+
+[prompt]
+  # The palette of the former ghost prompt. Its language segments had no background, which the
+  # empty green keeps.
+  arrow_1 = '#b6fe42'
+  arrow_2 = '#ff7f81'
+  arrow_3 = '#88ecf9'
+  bg_base = '#eca5a5'
+  bg_filepath = '#b7cdd0'
+  bg_modified = '#fddf9f'
+  bg_stable = '#a3f9b8'
+  bg_unstable = '#e67e80'
+  cyan = '#7fbbb3'
+  green = ''
+  text = '#3B4252'

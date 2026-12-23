@@ -101,3 +101,17 @@ wallpaper = 'ghost.png'
 # url to the tmTheme file that the bootstrap adds to bat's themes, from whose cache delta reads it.
 [delta]
   theme = 'Dracula'
+
+[prompt]
+  # The oh-my-posh palette, whose names the segments of templates/prompt.omp.json.tmpl reference.
+  arrow_1 = '#50fa7b'
+  arrow_2 = '#ff5555'
+  arrow_3 = '#8be9fd'
+  bg_base = '#ff79c6'
+  bg_filepath = '#8be9fd'
+  bg_modified = '#f1fa8c'
+  bg_stable = '#50fa7b'
+  bg_unstable = '#ff5555'
+  cyan = '#8be9fd'
+  green = '#50fa7b'
+  text = '#282a36'
