@@ -63,7 +63,7 @@ load_palette () {
   local palette=$1 key
   local -a missing=()
 
-  # shellcheck source=../../../../x11/.config/themes/ghost.env
+  # shellcheck source=../../../../x11/.config/themes/alucard.env
   source "$palette" || return 1
   for key in "${ROLES[@]}" "${TERMINAL_COLORS[@]}" "${NAMES[@]}"; do
     [[ -n ${!key:-} ]] || missing+=("$key")

@@ -19,7 +19,7 @@ module::install () {
   local palette
   local -a delta_themes=()
   for palette in "$PALETTES_DIR"/*.env; do
-    # shellcheck source=../../../x11/.config/themes/ghost.env
+    # shellcheck source=../../../x11/.config/themes/alucard.env
     source "$palette"
     install_theme "$THEMES_DIR/$GTK_THEME" "$GTK_THEME_DIR" "$GTK_THEME_URL" "$GTK_THEME_BUILD"
     install_theme "$ICONS_DIR/$ICON_THEME" "$ICON_THEME_DIR" "$ICON_THEME_URL"
@@ -49,7 +49,7 @@ theme_urls () {
   local palette
   for palette in "$PALETTES_DIR"/*.env; do
     (
-      # shellcheck source=../../../x11/.config/themes/ghost.env
+      # shellcheck source=../../../x11/.config/themes/alucard.env
       source "$palette"
       printf '%s\n' "$GTK_THEME_URL" "$ICON_THEME_URL" "$CURSOR_THEME_URL"
     )

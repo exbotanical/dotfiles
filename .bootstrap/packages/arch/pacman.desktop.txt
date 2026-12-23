@@ -47,7 +47,7 @@ inter-font
 ttf-lato
 ttf-ubuntu-font-family
 
-# Icon theme that the Dracula icon theme of x11/.config/themes/ghost.env inherits its status
+# Icon theme that the Dracula icon theme of x11/.config/themes/alucard.env inherits its status
 # icons from
 papirus-icon-theme
 

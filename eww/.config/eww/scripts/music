@@ -11,7 +11,7 @@ readonly SEP=$'\x1f'
 readonly FORMAT="{{playerInstance}}${SEP}{{title}}${SEP}{{artist}}${SEP}{{status}}${SEP}{{position}}${SEP}{{mpris:length}}${SEP}{{mpris:artUrl}}${SEP}{{xesam:url}}"
 # The cover colors before the first cover loads come from the selected theme, which the theme
 # script writes.
-# shellcheck source=../../../../x11/.config/themes/ghost.env
+# shellcheck source=../../../../x11/.config/themes/alucard.env
 source "$HOME/.cache/theme/palette.sh"
 readonly DEFAULT_COLORS=("$BAR_BG" "$BG")
 # mpd-mpris, the MPRIS bridge of MPD, registers this player name.

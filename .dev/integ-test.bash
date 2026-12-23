@@ -82,7 +82,7 @@ assert_palette_themes () {
   local palette
   for palette in "$REPO"/x11/.config/themes/*.env; do
     (
-      # shellcheck source=../x11/.config/themes/ghost.env
+      # shellcheck source=../x11/.config/themes/alucard.env
       source "$palette"
       [[ -z $GTK_THEME_URL ]] || assert_dir "$HOME/.themes/$GTK_THEME"
       [[ -z $ICON_THEME_URL ]] || assert_dir "$HOME/.local/share/icons/$ICON_THEME"

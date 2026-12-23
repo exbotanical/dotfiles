@@ -34,7 +34,7 @@ xprofile::main () {
 
   local "${names[@]}"
 
-  # shellcheck source=.config/themes/ghost.env
+  # shellcheck source=.config/themes/alucard.env
   source "$config/themes/$theme.env"
   # Note: the following shellcheck source doesn't need to be the exact machine profile we're loading;
   # it just needs to be one that has the largest superset of possible values for LSP inference.
