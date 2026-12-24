@@ -47,11 +47,11 @@ fonts-inter
 fonts-lato
 fonts-ubuntu
 
-# Icon theme that the Dracula icon theme of x11/.config/themes/dracula.toml inherits its status
+# Icon theme that the Dracula icon theme of theme/.config/theme/palettes/dracula.toml inherits its status
 # icons from
 papirus-icon-theme
 
-# What the Everforest GTK theme of x11/.config/themes/everforest.toml needs, per its README: sassc
+# What the Everforest GTK theme of theme/.config/theme/palettes/everforest.toml needs, per its README: sassc
 # builds it, and murrine and gnome-themes-extra render it
 sassc
 gtk2-engines-murrine

@@ -1,0 +1,5 @@
+# The status line plugin and its options, which ~/.tmux.conf sources before TPM runs.
+set -g @plugin '%{ palette.tmux.plugin }'
+{% for name, value in palette.tmux.options | items %}
+set -g %{ name } %{ value }
+{% endfor %}

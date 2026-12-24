@@ -1,5 +1,5 @@
-# Alucard, Dracula with the colors below changed. The theme script uses the default palette when
-# ~/.config/theme names none.
+# Alucard, Dracula with the colors below changed. theme uses the default palette when no palette is
+# selected.
 extends = 'dracula'
 default = true
 

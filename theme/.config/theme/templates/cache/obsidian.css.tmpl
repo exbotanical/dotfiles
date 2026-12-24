@@ -1,0 +1,52 @@
+/*
+ * The Obsidian colors of the selected palette, as the CSS variables of Obsidian's dark mode
+ * (https://docs.obsidian.md/Reference/CSS+variables/Foundations/Colors). The Obsidian hook copies
+ * this file into the snippets folder of each vault that Obsidian lists, as palette.css, and enables
+ * it there. The accent replaces the accent color of Settings > Appearance.
+ */
+.theme-dark {
+  --color-base-00: %{ palette.colors.bar_bg };
+  --color-base-05: color-mix(in oklch, %{ palette.colors.bar_bg } 90%, %{ palette.colors.bg });
+  --color-base-10: color-mix(in oklch, %{ palette.colors.bar_bg } 80%, %{ palette.colors.bg });
+  --color-base-20: color-mix(in oklch, %{ palette.colors.bar_bg } 65%, %{ palette.colors.bg });
+  --color-base-25: color-mix(in oklch, %{ palette.colors.bar_bg } 45%, %{ palette.colors.bg });
+  --color-base-30: %{ palette.colors.bg };
+  --color-base-35: %{ palette.colors.surface };
+  --color-base-40: %{ palette.colors.overlay };
+  --color-base-50: %{ palette.colors.muted };
+  --color-base-60: %{ palette.colors.subtext };
+  --color-base-70: %{ palette.colors.subtext_bright };
+  --color-base-100: %{ palette.colors.text };
+
+  --color-red: %{ palette.colors.red };
+  --color-orange: %{ palette.colors.orange };
+  --color-yellow: %{ palette.colors.yellow };
+  --color-green: %{ palette.colors.green };
+  --color-cyan: %{ palette.colors.cyan };
+  --color-blue: %{ palette.colors.blue };
+  --color-purple: %{ palette.terminal.magenta };
+  --color-pink: %{ palette.colors.blush };
+  /* Obsidian before 1.13 mixes the extended colors from these. */
+  --color-red-rgb: %{ palette.colors.red | channels };
+  --color-orange-rgb: %{ palette.colors.orange | channels };
+  --color-yellow-rgb: %{ palette.colors.yellow | channels };
+  --color-green-rgb: %{ palette.colors.green | channels };
+  --color-cyan-rgb: %{ palette.colors.cyan | channels };
+  --color-blue-rgb: %{ palette.colors.blue | channels };
+  --color-purple-rgb: %{ palette.terminal.magenta | channels };
+  --color-pink-rgb: %{ palette.colors.blush | channels };
+
+  --color-accent: %{ palette.colors.green };
+  --color-accent-1: %{ palette.colors.teal };
+  --color-accent-2: %{ palette.colors.cyan };
+  --interactive-accent: %{ palette.colors.green };
+  --interactive-accent-hover: %{ palette.colors.teal };
+  --text-accent: %{ palette.colors.green };
+  --text-accent-hover: %{ palette.colors.teal };
+  --text-on-accent: %{ palette.colors.bar_bg };
+  --text-selection: color-mix(in oklch, %{ palette.colors.blue } 30%, transparent);
+  --text-highlight-bg: color-mix(in oklch, %{ palette.colors.yellow } 35%, transparent);
+  --text-error: %{ palette.colors.red };
+  --text-warning: %{ palette.colors.orange };
+  --text-success: %{ palette.colors.green };
+}

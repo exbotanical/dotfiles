@@ -88,7 +88,7 @@
     per_monitor_dpi = false
 
 ### Urgency ###
-# The theme script writes the colors of these and later sections into dunstrc.d/50-theme.conf.
+# theme writes the colors of these and later sections into dunstrc.d/50-theme.conf.
 [urgency_low]
     timeout = 8
 

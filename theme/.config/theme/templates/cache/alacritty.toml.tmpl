@@ -1,0 +1,51 @@
+# The colors that alacritty.toml imports.
+[bell]
+  color = '%{ palette.colors.bar_bg }'
+
+[colors.primary]
+  background = '%{ palette.colors.bar_bg }'
+  foreground = '%{ palette.colors.text }'
+
+[colors.cursor]
+  text = 'CellBackground'
+  cursor = '%{ palette.colors.teal }'
+
+[colors.vi_mode_cursor]
+  text = 'CellBackground'
+  cursor = 'CellForeground'
+
+[colors.search.matches]
+  foreground = '%{ palette.colors.bg }'
+  background = '%{ palette.colors.green }'
+
+[colors.search.focused_match]
+  foreground = '%{ palette.colors.bg }'
+  background = '%{ palette.colors.orange }'
+
+[colors.line_indicator]
+  foreground = 'None'
+  background = 'None'
+
+[colors.selection]
+  text = 'CellForeground'
+  background = '%{ palette.colors.bg }'
+
+[colors.normal]
+  black = '%{ palette.terminal.black }'
+  red = '%{ palette.terminal.red }'
+  green = '%{ palette.terminal.green }'
+  yellow = '%{ palette.terminal.yellow }'
+  blue = '%{ palette.terminal.blue }'
+  magenta = '%{ palette.terminal.magenta }'
+  cyan = '%{ palette.terminal.cyan }'
+  white = '%{ palette.terminal.white }'
+
+[colors.bright]
+  black = '%{ palette.terminal.bright_black }'
+  red = '%{ palette.terminal.bright_red }'
+  green = '%{ palette.terminal.bright_green }'
+  yellow = '%{ palette.terminal.bright_yellow }'
+  blue = '%{ palette.terminal.bright_blue }'
+  magenta = '%{ palette.terminal.bright_magenta }'
+  cyan = '%{ palette.terminal.bright_cyan }'
+  white = '%{ palette.terminal.bright_white }'

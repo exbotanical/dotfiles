@@ -1,0 +1,40 @@
+# The configuration of theme (https://github.com/exbotanical/theme), which 46-releases installs.
+# `theme set NAME` renders every template below with the palette palettes/NAME.toml, records the
+# selection, and runs the hooks; ~/.xprofile runs `theme render` at login. A template references a
+# palette value as %{ palette.section.key }, with the filters rgb, channels, and scale.
+
+[syntax]
+  # The Go templates of prompt.omp.json use {{ }}, so values use %{ } and blocks keep {% %}.
+  variable = ['%{', '}']
+  trim_blocks = true
+
+# Each template here renders to ~/.cache/theme under its name without .tmpl, where each program's
+# config imports it.
+[[targets]]
+  templates = 'templates/cache/*.tmpl'
+  output_dir = '~/.cache/theme'
+
+# These outputs go into config directories that the Makefile stows with --no-folding, so that the
+# directories, and these files, stay out of the repo.
+[[targets]]
+  template = 'templates/dunst.conf.tmpl'
+  output = '~/.config/dunst/dunstrc.d/50-theme.conf'
+
+[[targets]]
+  template = 'templates/eww.scss.tmpl'
+  output = '~/.config/eww/css/_palette.scss'
+
+[[targets]]
+  template = 'templates/lsd.yaml.tmpl'
+  output = '~/.config/lsd/colors.yaml'
+
+[[targets]]
+  template = 'templates/rofi.rasi.tmpl'
+  output = '~/.config/rofi/palette.rasi'
+
+[hooks]
+  after_render = ['hooks/vscodium.bash', 'hooks/obsidian.bash']
+  after_set = ['hooks/reload.bash']
+
+[import]
+  template = 'templates/import.toml.tmpl'

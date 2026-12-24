@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 
-# The colors of the selected theme, which the theme script writes.
+# The colors of the selected theme, which theme writes.
 . "$HOME/.cache/theme/palette.sh"
 
 ALPHA='dd'

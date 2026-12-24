@@ -3,7 +3,7 @@
 # until after the subsequent condition.
 
 # X session setup. Sourced by the display manager's Xsession and by .xinitrc prior to starting i3.
-# Renders the selected theme with the theme script, then applies its X, GTK, and Qt themes.
+# Renders the selected theme with theme, then applies its X, GTK, and Qt themes.
 # Then, applies themeing overlay values from the current machine's profile (found under ~/.config/machines/).
 
 # The remainder of this file is bash.
@@ -28,16 +28,19 @@ xprofile::main () {
 
   machine=$(machines_select "$config/machines" "$(cat "$config/machine" 2> /dev/null)")
 
-  # The theme script writes the theme file of each program, among them the palette as shell
-  # variables, and the X resources from which i3 reads its colors with set_from_resource.
-  "$HOME/.local/bin/theme" render
+  # theme writes the theme file of each program, among them the palette as shell variables, and
+  # the X resources from which i3 reads its colors with set_from_resource. A theme hook sets
+  # THEME_NAME, and the reload hook sources this file after theme set rendered already.
+  if [[ -z ${THEME_NAME:-} ]]; then
+    "$HOME/.local/bin/theme" render
+  fi
 
   mapfile -t names < <(sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p' \
     "$palette" "$config/machines/$machine.env")
 
   local "${names[@]}"
 
-  # shellcheck source=.config/themes/templates/palette.sh.tmpl
+  # shellcheck source=../theme/.config/theme/templates/cache/palette.sh.tmpl
   source "$palette"
   # Note: the following shellcheck source doesn't need to be the exact machine profile we're loading;
   # it just needs to be one that has the largest superset of possible values for LSP inference.

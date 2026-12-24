@@ -9,7 +9,7 @@ set $MOD                 Mod4
 set $FONT               "Fira Code"
 set_from_resource $FONT_SIZE_PX i3wm.font_size 20
 
-# Colors of the selected theme (x11/.config/themes), which ~/.xprofile merges into the X
+# Colors of the selected theme (theme/.config/theme), which ~/.xprofile merges into the X
 # resources. i3 rereads the resources on each reload; the fallbacks are the alucard palette.
 set_from_resource $BAR_BG  theme.bar-bg  #282a36
 set_from_resource $BG      theme.bg      #44475a

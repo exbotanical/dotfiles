@@ -1,5 +1,5 @@
 ROOT_DIR     := root
-# The theme script writes a palette file into the config directories of these packages, so stow
+# theme writes a palette file into the config directories of these packages, so stow
 # links their files one by one, which keeps those directories, and the palette files, out of the repo.
 UNFOLDED_DIRS := dunst/ eww/ lsd/ rofi/
 INCLUDE_DIRS  := $(filter-out $(ROOT_DIR)/ docs/ node_modules/ $(UNFOLDED_DIRS), $(wildcard */))

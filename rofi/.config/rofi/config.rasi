@@ -1,4 +1,4 @@
-// The colors of the selected theme, which the theme script writes to palette.rasi.
+// The colors of the selected theme, which theme writes to palette.rasi.
 @import "palette"
 
 * {

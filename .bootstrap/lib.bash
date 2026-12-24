@@ -4,8 +4,9 @@
 readonly BOOTSTRAP_DIR="$(CDPATH= cd -- "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly REPO_DIR="${BOOTSTRAP_DIR%/*}"
 readonly PACKAGES_DIR="${PACKAGES_DIR:-$BOOTSTRAP_DIR/packages}"
-readonly PALETTES_DIR="${PALETTES_DIR:-$REPO_DIR/x11/.config/themes}"
-readonly THEME_SCRIPT=$REPO_DIR/bash/.config/bash/scripts/theme.bash
+readonly PALETTES_DIR="${PALETTES_DIR:-$REPO_DIR/theme/.config/theme/palettes}"
+# theme, which 46-releases installs.
+readonly THEME_BIN="${THEME_BIN:-$HOME/.local/bin/theme}"
 readonly OS_RELEASE="${OS_RELEASE:-/etc/os-release}"
 
 log () {
@@ -94,7 +95,7 @@ bootstrap::inputs_checksum () {
 # Prints the palettes of PALETTES_DIR as one JSON object of name to palette, each merged over the
 # palettes it extends, as `theme show` prints them.
 bootstrap::palettes () {
-  THEMES_DIR=$PALETTES_DIR bash "$THEME_SCRIPT" show
+  "$THEME_BIN" --config <(printf "palettes = '%s'\n" "$PALETTES_DIR") show
 }
 
 # Prints, once each, the values that the palettes give the jq path $1, such as .tmux.plugin.

@@ -1,0 +1,3 @@
+{% for vim in palettes | items | map(attribute=1) | selectattr("vim", "defined") | map(attribute="vim") | unique | sort(attribute="plugin") %}
+call plug#(%{ vim.plugin | tojson }, {"as": %{ vim.colorscheme | tojson }})
+{% endfor %}

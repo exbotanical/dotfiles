@@ -1,3 +1,3 @@
-# Python CLIs that the distro does not package, pinned. yq provides tomlq, with which the theme
-# script reads the palettes; Ubuntu and Arch package it as yq.
+# Python CLIs that the distro does not package, pinned. yq provides tomlq; Ubuntu and Arch package
+# it as yq.
 yq==4.4.5

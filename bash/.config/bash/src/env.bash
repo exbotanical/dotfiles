@@ -2,7 +2,7 @@ init::export_builtin PAGER less
 init::export LESS '-R'
 
 # ~/.local/bin comes first, so its scripts win over system commands of the same name, such as the
-# theme script over the /usr/bin/theme of the discount package on Arch.
+# theme over the /usr/bin/theme of the discount package on Arch.
 init::prepend_path $ExecDir
 
 init::export PATH

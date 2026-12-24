@@ -110,9 +110,23 @@ assert_tmux_plugins () {
   )
 }
 
+# Asserts that 46-releases installed the binary of each release in its list, at the listed tag.
+assert_release_binaries () {
+  local repo tag name
+  while read -r repo tag _; do
+    name=${repo#*/}
+    [[ $("$HOME/.local/bin/$name" --version) == "$name ${tag#v}" ]] || fail "expected ~/.local/bin/$name at $tag"
+  done < <(
+    # shellcheck source=../.bootstrap/lib.bash
+    source "$REPO/.bootstrap/lib.bash"
+    bootstrap::read_list "$PACKAGES_DIR/releases.txt"
+  )
+}
+
 assert_install_state () {
   log 'asserting install state'
   assert_dir "$HOME/.local/bin"
+  assert_release_binaries
   assert_dir "$HOME/.cache/vim"
   assert_palette_themes
   assert_tmux_plugins

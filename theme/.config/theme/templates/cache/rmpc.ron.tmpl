@@ -13,12 +13,12 @@
     header_background_color: None,
     modal_background_color: None,
     modal_backdrop: false,
-    preview_label_style: (fg: "%{colors.yellow}"),
-    preview_metadata_group_style: (fg: "%{colors.yellow}", modifiers: "Bold"),
-    highlighted_item_style: (fg: "%{colors.blue}", modifiers: "Bold"),
-    current_item_style: (fg: "%{colors.bar_bg}", bg: "%{colors.blue}", modifiers: "Bold"),
-    borders_style: (fg: "%{colors.blue}"),
-    highlight_border_style: (fg: "%{colors.blue}"),
+    preview_label_style: (fg: "%{ palette.colors.yellow }"),
+    preview_metadata_group_style: (fg: "%{ palette.colors.yellow }", modifiers: "Bold"),
+    highlighted_item_style: (fg: "%{ palette.colors.blue }", modifiers: "Bold"),
+    current_item_style: (fg: "%{ palette.colors.bar_bg }", bg: "%{ palette.colors.blue }", modifiers: "Bold"),
+    borders_style: (fg: "%{ palette.colors.blue }"),
+    highlight_border_style: (fg: "%{ palette.colors.blue }"),
     symbols: (
         song: "S",
         dir: "D",
@@ -39,27 +39,27 @@
         marker_current_style: None,
     ),
     level_styles: (
-        info: (fg: "%{colors.blue}", bg: "%{colors.bar_bg}"),
-        warn: (fg: "%{colors.yellow}", bg: "%{colors.bar_bg}"),
-        error: (fg: "%{colors.red}", bg: "%{colors.bar_bg}"),
-        debug: (fg: "%{colors.green}", bg: "%{colors.bar_bg}"),
-        trace: (fg: "%{colors.blush}", bg: "%{colors.bar_bg}"),
+        info: (fg: "%{ palette.colors.blue }", bg: "%{ palette.colors.bar_bg }"),
+        warn: (fg: "%{ palette.colors.yellow }", bg: "%{ palette.colors.bar_bg }"),
+        error: (fg: "%{ palette.colors.red }", bg: "%{ palette.colors.bar_bg }"),
+        debug: (fg: "%{ palette.colors.green }", bg: "%{ palette.colors.bar_bg }"),
+        trace: (fg: "%{ palette.colors.blush }", bg: "%{ palette.colors.bar_bg }"),
     ),
     progress_bar: (
         symbols: ["█", "█", "█", " ", "█"],
         track_style: None,
-        elapsed_style: (fg: "%{colors.blue}"),
-        thumb_style: (fg: "%{colors.blue}"),
+        elapsed_style: (fg: "%{ palette.colors.blue }"),
+        thumb_style: (fg: "%{ palette.colors.blue }"),
         use_track_when_empty: true,
     ),
     scrollbar: (
         symbols: ["│", "█", "▲", "▼"],
         track_style: (),
         ends_style: (),
-        thumb_style: (fg: "%{colors.blue}"),
+        thumb_style: (fg: "%{ palette.colors.blue }"),
     ),
     tab_bar: (
-        active_style: (fg: "%{colors.bar_bg}", bg: "%{colors.blue}", modifiers: "Bold"),
+        active_style: (fg: "%{ palette.colors.bar_bg }", bg: "%{ palette.colors.blue }", modifiers: "Bold"),
         inactive_style: (),
     ),
     lyrics: (
@@ -97,8 +97,8 @@
             width: "35%",
         ),
         (
-            prop: (kind: Property(Album), style: (fg: "%{colors.text}"),
-                default: (kind: Text("Unknown Album"), style: (fg: "%{colors.text}"))
+            prop: (kind: Property(Album), style: (fg: "%{ palette.colors.text }"),
+                default: (kind: Text("Unknown Album"), style: (fg: "%{ palette.colors.text }"))
             ),
             label_prop: (kind: Text("Album")),
             width: "30%",
@@ -178,9 +178,9 @@
     components: {
         "state": Pane(Property(
             content: [
-                (kind: Text("["), style: (fg: "%{colors.yellow}", modifiers: "Bold")),
-                (kind: Property(Status(StateV2( ))), style: (fg: "%{colors.yellow}", modifiers: "Bold")),
-                (kind: Text("]"), style: (fg: "%{colors.yellow}", modifiers: "Bold")),
+                (kind: Text("["), style: (fg: "%{ palette.colors.yellow }", modifiers: "Bold")),
+                (kind: Property(Status(StateV2( ))), style: (fg: "%{ palette.colors.yellow }", modifiers: "Bold")),
+                (kind: Text("]"), style: (fg: "%{ palette.colors.yellow }", modifiers: "Bold")),
             ], align: Left,
         )),
         "title": Pane(Property(
@@ -194,8 +194,8 @@
             panes: [
                 (size: "1", pane: Pane(Property(content: [(kind: Text(""))]))),
                 (size: "100%", pane: Pane(Volume(kind: Slider(symbols: (start: None, filled: "─", thumb: "●", track: "─", end: None))))),
-                (size: "3", pane: Pane(Property(content: [(kind: Property(Status(Volume)), style: (fg: "%{colors.blue}"))], align: Right))),
-                (size: "2", pane: Pane(Property(content: [(kind: Text("%"), style: (fg: "%{colors.blue}"))]))),
+                (size: "3", pane: Pane(Property(content: [(kind: Property(Status(Volume)), style: (fg: "%{ palette.colors.blue }"))], align: Right))),
+                (size: "2", pane: Pane(Property(content: [(kind: Text("%"), style: (fg: "%{ palette.colors.blue }"))]))),
             ]
         ),
         "elapsed_and_bitrate": Pane(Property(
@@ -213,8 +213,8 @@
         )),
         "artist_and_album": Pane(Property(
             content: [
-                (kind: Property(Song(Artist)), style: (fg: "%{colors.yellow}", modifiers: "Bold"),
-                    default: (kind: Text("Unknown"), style: (fg: "%{colors.yellow}", modifiers: "Bold"))),
+                (kind: Property(Song(Artist)), style: (fg: "%{ palette.colors.yellow }", modifiers: "Bold"),
+                    default: (kind: Text("Unknown"), style: (fg: "%{ palette.colors.yellow }", modifiers: "Bold"))),
                 (kind: Text(" - ")),
                 (kind: Property(Song(Album)), default: (kind: Text("Unknown Album"))),
             ], align: Center, scroll_speed: 1
@@ -228,41 +228,41 @@
                 ),
                 (
                     size: "100%",
-                    pane: Pane(Property(content: [(kind: Property(Status(InputBuffer())), style: (fg: "%{colors.blue}"), align: Left)]))
+                    pane: Pane(Property(content: [(kind: Property(Status(InputBuffer())), style: (fg: "%{ palette.colors.blue }"), align: Left)]))
                 ),
                 (
                     size: "6",
                     pane: Pane(Property(content: [
-                        (kind: Text("["), style: (fg: "%{colors.blue}", modifiers: "Bold")),
+                        (kind: Text("["), style: (fg: "%{ palette.colors.blue }", modifiers: "Bold")),
                         (kind: Property(Status(RepeatV2(
                             on_label: "z",
                             off_label: "z",
-                            on_style: (fg: "%{colors.yellow}", modifiers: "Bold"),
-                            off_style: (fg: "%{colors.blue}", modifiers: "Dim"),
+                            on_style: (fg: "%{ palette.colors.yellow }", modifiers: "Bold"),
+                            off_style: (fg: "%{ palette.colors.blue }", modifiers: "Dim"),
                         )))),
                         (kind: Property(Status(RandomV2(
                             on_label: "x",
                             off_label: "x",
-                            on_style: (fg: "%{colors.yellow}", modifiers: "Bold"),
-                            off_style: (fg: "%{colors.blue}", modifiers: "Dim"),
+                            on_style: (fg: "%{ palette.colors.yellow }", modifiers: "Bold"),
+                            off_style: (fg: "%{ palette.colors.blue }", modifiers: "Dim"),
                         )))),
                         (kind: Property(Status(ConsumeV2(
                             on_label: "c",
                             off_label: "c",
                             oneshot_label: "c",
-                            on_style: (fg: "%{colors.yellow}", modifiers: "Bold"),
-                            off_style: (fg: "%{colors.blue}", modifiers: "Dim"),
-                            oneshot_style: (fg: "%{colors.red}", modifiers: "Dim"),
+                            on_style: (fg: "%{ palette.colors.yellow }", modifiers: "Bold"),
+                            off_style: (fg: "%{ palette.colors.blue }", modifiers: "Dim"),
+                            oneshot_style: (fg: "%{ palette.colors.red }", modifiers: "Dim"),
                         )))),
                         (kind: Property(Status(SingleV2(
                             on_label: "v",
                             off_label: "v",
                             oneshot_label: "v",
-                            on_style: (fg: "%{colors.yellow}", modifiers: "Bold"),
-                            off_style: (fg: "%{colors.blue}", modifiers: "Dim"),
-                            oneshot_style: (fg: "%{colors.red}", modifiers: "Bold"),
+                            on_style: (fg: "%{ palette.colors.yellow }", modifiers: "Bold"),
+                            off_style: (fg: "%{ palette.colors.blue }", modifiers: "Dim"),
+                            oneshot_style: (fg: "%{ palette.colors.red }", modifiers: "Bold"),
                         )))),
-                        (kind: Text("]"), style: (fg: "%{colors.blue}", modifiers: "Bold")),
+                        (kind: Text("]"), style: (fg: "%{ palette.colors.blue }", modifiers: "Bold")),
                         ],
                         align: Right
                     ))
@@ -272,8 +272,8 @@
         "input_mode": Pane(Property(
             content: [
                 (kind: Transform(Replace(content: (kind: Property(Status(InputMode()))), replacements: [
-                    (match: "Normal", replace: (kind: Text(" NORMAL "), style: (fg: "%{colors.bar_bg}", bg: "%{colors.blue}"))),
-                    (match: "Insert", replace: (kind: Text(" INSERT "), style: (fg: "%{colors.bar_bg}", bg: "%{colors.green}"))),
+                    (match: "Normal", replace: (kind: Text(" NORMAL "), style: (fg: "%{ palette.colors.bar_bg }", bg: "%{ palette.colors.blue }"))),
+                    (match: "Insert", replace: (kind: Text(" INSERT "), style: (fg: "%{ palette.colors.bar_bg }", bg: "%{ palette.colors.green }"))),
                 ])))
             ], align: Center
         )),

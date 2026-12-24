@@ -9,7 +9,7 @@ tar
 unzip
 vim-enhanced
 
-# The theme script reads the palettes with jq and with the tomlq of pip.base.txt's yq, which
-# 21-pip installs with python3-pip
+# The theme hooks and the bootstrap read JSON with jq; 21-pip installs pip.base.txt with
+# python3-pip
 jq
 python3-pip

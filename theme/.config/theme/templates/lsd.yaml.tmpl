@@ -1,0 +1,25 @@
+# The colors that lsd reads from its config directory, as [r, g, b] lists.
+user: %{ palette.colors.cyan | rgb }
+group: %{ palette.colors.text | rgb }
+permission:
+  read: %{ palette.colors.blue | rgb }
+  write: %{ palette.terminal.magenta | rgb }
+  exec: %{ palette.colors.cyan | rgb }
+  exec-sticky: %{ palette.colors.cyan | rgb }
+  no-access: %{ palette.colors.red | rgb }
+date:
+  hour-old: %{ palette.colors.subtext | rgb }
+  day-old: %{ palette.colors.overlay | rgb }
+  older: %{ palette.colors.bg | rgb }
+size:
+  none: %{ palette.colors.bg | rgb }
+  small: %{ palette.colors.green | rgb }
+  medium: %{ palette.colors.orange | rgb }
+  large: %{ palette.colors.red | rgb }
+inode:
+  valid: %{ palette.colors.text | rgb }
+  invalid: %{ palette.colors.red | rgb }
+links:
+  valid: %{ palette.colors.cyan | rgb }
+  invalid: %{ palette.colors.red | rgb }
+tree-edge: %{ palette.colors.blue | rgb }

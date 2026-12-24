@@ -6,6 +6,7 @@ Fixtures=$(mktemp -d)
 export OS_RELEASE="$Fixtures/os-release"
 export PACKAGES_DIR="$Fixtures/packages"
 export PALETTES_DIR="$Fixtures/palettes"
+export THEME_BIN="$Fixtures/theme"
 source "$RootDir/../lib.bash"
 
 describe 'bootstrap lib'
@@ -122,14 +123,17 @@ describe 'bootstrap lib'
   end_describe
 
   describe bootstrap::palette_values
-    alias setup='mkdir -p "$PALETTES_DIR"'
-    alias teardown='rm -r "$PALETTES_DIR"'
+    alias teardown='rm -f "$THEME_BIN"'
 
-    it 'prints each value at the path once, across the palettes and those they extend'
-      printf '[tmux]\nplugin = "a"\n' > "$PALETTES_DIR/one.toml"
-      printf 'extends = "one"\n' > "$PALETTES_DIR/two.toml"
-      printf '[tmux]\nplugin = "b c"\n' > "$PALETTES_DIR/three.toml"
-      printf '[vim]\nplugin = "d"\n' > "$PALETTES_DIR/four.toml"
+    it 'prints each value at the path once, across the palettes that theme show prints'
+      # The stub prints resolved palettes, as theme show does, only for a configuration whose
+      # palettes are PALETTES_DIR.
+      cat > "$THEME_BIN" << EOF
+#!/usr/bin/env bash
+[[ \$1 == --config && \$(< "\$2") == "palettes = '$PALETTES_DIR'" && \$3 == show ]] || exit 1
+printf '%s' '{"one": {"tmux": {"plugin": "a"}}, "two": {"tmux": {"plugin": "a"}}, "three": {"tmux": {"plugin": "b c"}}, "four": {"vim": {"plugin": "d"}}}'
+EOF
+      chmod +x "$THEME_BIN"
       assert equal $'a\nb c' "$(bootstrap::palette_values .tmux.plugin)"
     ti
   end_describe

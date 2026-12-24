@@ -1,5 +1,5 @@
 [general]
-  # The colors of the selected theme, which the theme script writes.
+  # The colors of the selected theme, which theme writes.
   import = ['~/.cache/theme/alacritty.toml']
 
 [bell]

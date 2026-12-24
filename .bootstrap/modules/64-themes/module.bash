@@ -1,5 +1,5 @@
-# Installs the GTK, icon, cursor, and delta themes that every palette in x11/.config/themes names,
-# so the theme script switches palettes without a download. A theme without a URL ships with GTK, a
+# Installs the GTK, icon, cursor, and delta themes that every palette in theme/.config/theme
+# names, so theme switches palettes without a download. A theme without a URL ships with GTK, a
 # package, or delta; neither distro packages the others under these names. Cursors go to ~/.icons
 # because libXcursor searches ~/.icons:/usr/share/icons:/usr/share/pixmaps by default; icons go
 # to ~/.local/share/icons, which GTK searches.

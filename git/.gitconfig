@@ -16,7 +16,7 @@ editor = vim
 fileMode = false
 pager = delta
 
-# The delta syntax theme of the selected theme, which the theme script writes.
+# The delta syntax theme of the selected theme, which theme writes.
 [include]
 path = ~/.cache/theme/gitconfig
 

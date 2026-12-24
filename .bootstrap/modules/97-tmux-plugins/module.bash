@@ -1,5 +1,5 @@
 # Installs TPM, the plugins that tmux/.tmux.conf declares, and the tmux.plugin of every palette, so
-# the theme script switches tmux themes without a download. TPM's own install reads only the config
+# theme switches tmux themes without a download. TPM's own install reads only the config
 # tmux loads, which names the plugin of one palette.
 readonly PLUGINS_DIR=$HOME/.tmux/plugins
 readonly TMUX_CONF=$REPO_DIR/tmux/.tmux.conf

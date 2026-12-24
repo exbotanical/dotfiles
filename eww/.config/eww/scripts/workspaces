@@ -5,8 +5,8 @@
 # Usage: workspaces
 set -euo pipefail
 
-# The colors come from the selected theme, which the theme script writes.
-# shellcheck source=../../../../x11/.config/themes/templates/palette.sh.tmpl
+# The colors come from the selected theme, which theme writes.
+# shellcheck source=../../../../theme/.config/theme/templates/cache/palette.sh.tmpl
 source "$HOME/.cache/theme/palette.sh"
 
 # The color of workspace N is COLORS[N % 10], so workspace 10 uses the first entry.

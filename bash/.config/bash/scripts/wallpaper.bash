@@ -5,8 +5,8 @@
 
 set -euo pipefail
 
-# WALLPAPER comes from the selected theme, which the theme script writes.
-# shellcheck source=../../../../x11/.config/themes/templates/palette.sh.tmpl
+# WALLPAPER comes from the selected theme, which theme writes.
+# shellcheck source=../../../../theme/.config/theme/templates/cache/palette.sh.tmpl
 source "$HOME/.cache/theme/palette.sh"
 
 feh --no-fehbg --bg-fill "$HOME/.config/assets/$WALLPAPER"
