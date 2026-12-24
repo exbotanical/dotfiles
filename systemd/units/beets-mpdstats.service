@@ -16,3 +16,7 @@ NoNewPrivileges=true
 
 [Install]
 WantedBy=default.target
+
+[X-System]
+Id=mpdstats
+Name=beets mpdstats

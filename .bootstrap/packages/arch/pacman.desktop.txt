@@ -57,8 +57,7 @@ papirus-icon-theme
 sassc
 gnome-themes-extra
 
-# Local sites: Caddy serves each site of 91-local-sites, such as http://beets-manager, on 127.0.0.1
-# port 80.
+# Local sites: Caddy serves each site of 91-local-sites, such as http://system, on 127.0.0.1 port 80.
 caddy
 
 # Music library: beets, the dependencies of the discogs and chroma metadata sources, exfatprogs,

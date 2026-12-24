@@ -1,0 +1,44 @@
+{#- The preview of `theme lab`: mock-ups of the eww bar, the prompt, the terminal, rofi, and dunst,
+    drawn with the palette being edited. -#}
+{% set c = palette.colors %}{% set t = palette.terminal %}{% set q = palette.prompt %}
+{% set workspaces = [c.cyan, c.yellow, c.blue_dark, c.sapphire, c.green, c.teal, c.cyan_dark, c.blue, c.blush, c.orange] %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body { margin: 0; padding: 4px; font: 13px/1.4 "Fira Code", monospace; color: %{ c.text }; }
+      .panel { background: %{ c.bar_bg }; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
+      .bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; }
+      .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; }
+      .terminal { white-space: pre; overflow-x: auto; }
+      .seg { padding: 0 8px; color: %{ q.text }; font-weight: bold; }
+      .rofi div { padding: 4px 10px; border-radius: 4px; }
+      .note { border: 2px solid %{ c.bg }; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; width: 340px; background: %{ c.bar_bg }; color: %{ c.subtext }; }
+      .swatches { display: flex; flex-wrap: wrap; gap: 4px; }
+      .swatches span { width: 72px; height: 36px; font-size: 9px; padding: 2px; color: #fff; text-shadow: 0 0 2px #000; }
+    </style>
+  </head>
+  <body>
+    <div class="panel bar">
+      <span>{% for n in range(1, 8) %}<span class="dot" style="background: {% if n == 2 %}%{ t.magenta }{% elif n > 5 %}%{ c.surface }{% else %}%{ workspaces[n % 10] }{% endif %}"></span>{% endfor %}</span>
+      <span style="color: %{ c.subtext }">Tue 23 Dec</span><b>11:42</b>
+      <span style="color: %{ c.blue }">▮ 84% charging</span>
+    </div>
+    <div class="panel terminal"><span class="seg" style="background: %{ q.bg_base }"> mtzito </span><span class="seg" style="background: %{ q.bg_filepath }">  ~/dotfiles </span><span class="seg" style="background: %{ q.bg_stable }">  master </span><span class="seg" style="background: %{ q.bg_modified }"> ✎ 2 </span>
+<span style="color: %{ q.arrow_1 }">❯</span><span style="color: %{ q.arrow_2 }">❯</span><span style="color: %{ q.arrow_3 }">❯</span> git diff --stat
+<span style="color: %{ t.green }"> theme/config.toml | 12 ++++++++</span><span style="color: %{ t.red }">----</span>
+<span style="color: %{ t.bright_black }"># a comment in bright black</span>
+<b style="color: %{ t.blue }">src/</b>  <b style="color: %{ t.green }">build.sh</b>  <span style="color: %{ t.cyan }">link</span>  <span style="color: %{ t.magenta }">image.png</span>  <span style="color: %{ t.yellow }">notes.md</span>  <span style="color: %{ t.red }">core</span>
+{% for key in ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"] %}<span style="background: %{ t[key] }">   </span>{% endfor %}
+{% for key in ["bright_black", "bright_red", "bright_green", "bright_yellow", "bright_blue", "bright_magenta", "bright_cyan", "bright_white"] %}<span style="background: %{ t[key] }">   </span>{% endfor %}</div>
+    <div class="panel rofi">
+      <div style="background: %{ c.overlay }">  alacritty</div>
+      <div>  brave</div>
+      <div style="color: %{ c.red }">  urgent window</div>
+    </div>
+    <div class="note"><b style="color: %{ c.text }">Battery</b><br />84%, 1:12 left</div>
+    <div class="note" style="border-color: %{ c.red }; color: %{ c.text }"><b style="color: %{ c.red }">Critical</b><br />Battery at 5%</div>
+    <div class="swatches">{% for key, value in c | items %}<span title="%{ key }" style="background: %{ value }">%{ key }</span>{% endfor %}</div>
+  </body>
+</html>

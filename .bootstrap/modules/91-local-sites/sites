@@ -1,5 +1,6 @@
 # One local site per line: its name, then the port on 127.0.0.1 of the service behind it.
 # 91-local-sites maps each name to 127.0.0.1 in /etc/hosts, and Caddy serves http://NAME on
 # 127.0.0.1 port 80 by forwarding each request, Host header unchanged, to 127.0.0.1:PORT.
-# beets-manager: web.host and web.port of beets-manager/.config/beets-manager/config.toml.
-beets-manager 8338
+# system: the dashboard of the user services at http://system/, which serves each web app at
+# http://system/<id>/ (systemd/units/system.service).
+system 8340

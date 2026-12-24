@@ -1,0 +1,23 @@
+[Unit]
+Description=system - the dashboard of the user services, and the proxy of their web apps, on 127.0.0.1
+Documentation=https://github.com/exbotanical/system
+
+[Service]
+# PORT is the port of system's default listen address, 127.0.0.1:8340, which 91-local-sites
+# serves at http://system.
+Environment=PORT=8340
+ExecStart=%h/.local/bin/system serve
+Restart=on-failure
+RestartSec=1
+
+# Hardening
+SystemCallArchitectures=native
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target
+
+[X-System]
+Id=system
+Name=system
+Health=/api/units

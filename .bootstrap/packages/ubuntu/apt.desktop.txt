@@ -100,3 +100,6 @@ libxcb-xkb-dev
 libxcb-xrm-dev
 libxkbcommon-dev
 libxkbcommon-x11-dev
+
+# Local sites: Caddy serves each site of 91-local-sites, such as http://system, on 127.0.0.1 port 80.
+caddy

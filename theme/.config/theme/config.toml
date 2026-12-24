@@ -38,3 +38,7 @@
 
 [import]
   template = 'templates/import.toml.tmpl'
+
+# The preview of theme lab, rendered with the palette being edited.
+[lab]
+  preview = 'templates/lab-preview.html.tmpl'

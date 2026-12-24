@@ -1,0 +1,23 @@
+[Unit]
+Description=theme lab - edit, preview, and apply the desktop palettes in a browser on 127.0.0.1
+Documentation=https://github.com/exbotanical/theme
+
+[Service]
+Environment=PORT=8341
+# system serves the lab at http://system/theme/, so the lab answers the host name system too.
+ExecStart=%h/.local/bin/theme lab --port ${PORT} --host system
+Restart=on-failure
+RestartSec=1
+
+# Hardening
+SystemCallArchitectures=native
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target
+
+[X-System]
+Id=theme
+Name=Theme lab
+Web=yes
+Health=/api/state

@@ -3,7 +3,8 @@ Description=beets-manager web app - import downloads into the beets library from
 Documentation=https://github.com/exbotanical/beets-manager
 
 [Service]
-ExecStart=%h/.local/bin/beets-manager serve
+Environment=PORT=8338
+ExecStart=%h/.local/bin/beets-manager serve --port ${PORT}
 # A stop by SIGTERM exits with 143. A Settings change to [beets] or [lookup] exits with 75, which
 # Restart=on-failure restarts.
 Restart=on-failure
@@ -16,3 +17,10 @@ NoNewPrivileges=true
 
 [Install]
 WantedBy=default.target
+
+# system lists this unit, serves its web app at http://system/beets/, and checks /api/run.
+[X-System]
+Id=beets
+Name=beets-manager
+Web=yes
+Health=/api/run

@@ -59,6 +59,12 @@ On a fresh Arch, Ubuntu, or AL2023 machine, clone the repo and run `make bootstr
 - The hooks in `theme/.config/theme/hooks/` set VSCodium's theme and reload the running programs. Obsidian takes the palette from `palette.css`, a snippet that the Obsidian hook copies into the `.obsidian/snippets` folder of each vault that Obsidian, native or Flatpak, lists, and enables there.
 - Brave follows the GTK theme once Settings > Appearance > Theme is set to GTK, which replaces any theme extension.
 
+## Services
+
+- [system](https://github.com/exbotanical/system), which `46-releases` installs, lists the user services and serves their web apps. Each unit in `systemd/units/` that has an `[X-System]` section appears on the dashboard at `http://system/`, and one that sets `Web=yes` is served at `http://system/<id>/`, such as the theme lab at `http://system/theme/` and beets-manager at `http://system/beets/`. The dashboard's toggle edits the unit's `Enabled=` line in the repo.
+- Each machine profile in `x11/.config/machines/` lists in `SERVICES` the units that `98-services` links into the user manager on that machine; it then runs `system apply`, which starts each unit set to `Enabled=yes`. To add a service, add its unit to `systemd/units/` and its name to the `SERVICES` of each machine that runs it.
+- `91-local-sites` maps `system` to 127.0.0.1 in `/etc/hosts` and has Caddy serve `http://system` on 127.0.0.1 port 80.
+
 ## Global NPM
 
 The npm package furnishes fallback configs for npm-based tools (e.g. Prettier) such that any project under $HOME lacking its own config and node_modules defaults to those used here. We do this in such a way that we avoid polluting ~/node_modules, which every project under $HOME would otherwise resolve against.

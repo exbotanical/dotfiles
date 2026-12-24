@@ -44,6 +44,8 @@
 # and its light/dark toggle replaces appearance in that browser only.
 [web]
   folder = '~/Downloads/soulseek'
+  # The host name of http://system, the proxy that serves the web app at http://system/beets/.
+  host = 'system'
   theme = 'studio'
   appearance = 'system_default'
 

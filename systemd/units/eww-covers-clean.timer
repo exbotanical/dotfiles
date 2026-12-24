@@ -8,3 +8,7 @@ Persistent=true
 
 [Install]
 WantedBy=timers.target
+
+[X-System]
+Id=eww-covers-clean
+Name=eww covers clean

@@ -11,10 +11,9 @@
 # bash-completion loads the completion of <cli> on its first TAB when BASH_COMPLETION_USER_DIR is unset.
 # Building beets-manager runs npm ci and npm run build in its web/ folder, so each run loads the node that
 # 40-node installs first.
-# With a user manager, each run then reloads it, enables and restarts beets-manager.service, which serves the
-# beets-manager web app on 127.0.0.1 (systemd/.config/systemd/user/beets-manager.service), and enables
-# lingering, which starts the user manager at boot and keeps the service running without a session.
-# 91-local-sites serves the web app at http://beets-manager through Caddy on 127.0.0.1 port 80.
+# Each run then restarts beets-manager.service when it runs, so that it serves the beets-manager just
+# installed. 98-services links and starts the unit (systemd/units/beets-manager.service), and system
+# serves its web app at http://system/beets/.
 # <CLI>_REF (for example BEETS_MANAGER_REF=feat/web-ui) installs that branch, tag, or commit in place of HEAD.
 # A run stops before it reinstalls beets-manager while the web app's import queue has a job that has not
 # ended, because the restart empties the queue: it ends each such job and discards the choices of each one in
@@ -47,8 +46,7 @@ module::install () {
     log "[+] $version"
     install_completion "$cli"
   done
-  start_service
-  enable_linger
+  restart_service
 }
 
 # Install fetches the commit at the HEAD of each repository on every run, so there is no pin to compare.
@@ -80,26 +78,14 @@ queue_busy () {
   return 1
 }
 
-# Reloads the user manager so that it sees the unit that 90-dotfiles linked, and restarts the service so that
-# it serves the beets-manager just installed.
-start_service () {
+# try-restart restarts the service only when it runs.
+restart_service () {
   if ! systemctl --user show-environment &> /dev/null; then
     log '[=] beets-manager.service skipped: no user manager'
     return
   fi
-  systemctl --user daemon-reload
-  systemctl --user enable --now beets-manager.service
-  systemctl --user restart beets-manager.service
-  log '[+] beets-manager.service'
-}
-
-enable_linger () {
-  if [[ $(loginctl show-user "$USER" --property=Linger --value) == yes ]]; then
-    log '[=] linger'
-    return
-  fi
-  loginctl enable-linger "$USER"
-  log '[+] linger'
+  systemctl --user try-restart beets-manager.service || die '[!] restarting beets-manager.service failed'
+  log '[+] beets-manager.service restarted'
 }
 
 # Writes the bash completion script that CLI $1 prints to COMPLETIONS_DIR/$1.

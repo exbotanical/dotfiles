@@ -1,4 +1,4 @@
-# Serves each local site in the sites file beside this file at http://NAME: a block of /etc/hosts
+# Serves each local site in the sites file beside this file at http://NAME, on Arch and Ubuntu: a block of /etc/hosts
 # between HOSTS_BEGIN and HOSTS_END maps each NAME to 127.0.0.1, and Caddy listens on 127.0.0.1
 # port 80 and forwards each site's requests to its port on 127.0.0.1. Port 80 is below 1024, so
 # only root may bind it, and caddy.service, a system unit, binds it for every site.
@@ -12,6 +12,10 @@ readonly SITES=$MODULE_DIR/sites
 readonly CADDYFILE_SOURCE=$MODULE_DIR/Caddyfile
 readonly CADDYFILE_TARGET=/etc/caddy/Caddyfile
 readonly SITES_TARGET=/etc/caddy/conf.d/local-sites.caddy
+# The admin socket of the Caddyfile is in /run/caddy, which the caddy.service of the Ubuntu package
+# does not create, so a drop-in has systemd create it for the caddy user.
+readonly RUNTIME_DROP_IN=/etc/systemd/system/caddy.service.d/runtime-directory.conf
+readonly RUNTIME_DROP_IN_TEXT=$'[Service]\nRuntimeDirectory=caddy'
 readonly HOSTS=/etc/hosts
 readonly HOSTS_BEGIN='# BEGIN 91-local-sites'
 readonly HOSTS_END='# END 91-local-sites'
@@ -21,7 +25,7 @@ readonly CADDY_SERVICE=caddy.service
 readonly SITE_LINE='^[a-z0-9]([a-z0-9.-]*[a-z0-9])? [0-9]+$'
 
 module::applies () {
-  [[ $DISTRO == arch ]] && has caddy
+  [[ $DISTRO == arch || $DISTRO == ubuntu ]] && has caddy
 }
 
 module::install () {
@@ -33,6 +37,10 @@ module::install () {
   install_text "$HOSTS" "$hosts" || :
   install_text "$CADDYFILE_TARGET" "$(< "$CADDYFILE_SOURCE")" || changed=1
   install_text "$SITES_TARGET" "$(caddy_sites "$lines")" || changed=1
+  if ! install_text "$RUNTIME_DROP_IN" "$RUNTIME_DROP_IN_TEXT"; then
+    sudo systemctl daemon-reload || die '[!] systemctl daemon-reload failed'
+    changed=1
+  fi
   caddy validate --config "$CADDYFILE_TARGET" --adapter caddyfile &> /dev/null \
     || die "[!] caddy validate rejects $CADDYFILE_TARGET; run it to see why"
   start_caddy "$changed"
