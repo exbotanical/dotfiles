@@ -3,8 +3,9 @@
 # port 80 and forwards each site's requests to its port on 127.0.0.1. Port 80 is below 1024, so
 # only root may bind it, and caddy.service, a system unit, binds it for every site.
 # Each run rewrites the hosts block and SITES_TARGET from the sites file, so a removed site loses
-# its name and its proxy, installs the Caddyfile beside this file in place of the package's, and
-# reloads Caddy when either Caddy file changed. Caddy keeps the Host header of a proxied request
+# its name and its proxy, and installs the Caddyfile beside this file in place of the package's.
+# Caddy restarts when its Caddyfile or drop-in changed, and reloads when only the sites changed.
+# Caddy keeps the Host header of a proxied request
 # (https://caddyserver.com/docs/caddyfile/directives/reverse_proxy#headers), so each service
 # sees the request's NAME.
 readonly MODULE_DIR=${BASH_SOURCE[0]%/*}
@@ -29,21 +30,21 @@ module::applies () {
 }
 
 module::install () {
-  local lines hosts changed=0
+  local lines hosts changed=0 restart=0
   lines=$(bootstrap::read_list "$SITES")
   check_sites "$lines"
   hosts=$(hosts_with_block "$lines") || die "[!] reading $HOSTS failed"
 
   install_text "$HOSTS" "$hosts" || :
-  install_text "$CADDYFILE_TARGET" "$(< "$CADDYFILE_SOURCE")" || changed=1
+  install_text "$CADDYFILE_TARGET" "$(< "$CADDYFILE_SOURCE")" || restart=1
   install_text "$SITES_TARGET" "$(caddy_sites "$lines")" || changed=1
   if ! install_text "$RUNTIME_DROP_IN" "$RUNTIME_DROP_IN_TEXT"; then
     sudo systemctl daemon-reload || die '[!] systemctl daemon-reload failed'
-    changed=1
+    restart=1
   fi
   caddy validate --config "$CADDYFILE_TARGET" --adapter caddyfile &> /dev/null \
     || die "[!] caddy validate rejects $CADDYFILE_TARGET; run it to see why"
-  start_caddy "$changed"
+  start_caddy "$changed" "$restart"
 }
 
 module::outdated () {
@@ -99,7 +100,9 @@ install_text () {
   return 1
 }
 
-# Enables and starts caddy.service, and reloads it when $1 is 1 and it was already running.
+# Starts and enables caddy.service. A running Caddy restarts when $2 is 1, because a new Caddyfile
+# can move the admin API, through which caddy reload sends the configuration, and the drop-in's
+# runtime directory exists only from a start; it reloads when only $1, the sites, changed.
 start_caddy () {
   if ! systemctl is-active --quiet "$CADDY_SERVICE"; then
     sudo systemctl enable --now "$CADDY_SERVICE" || die "[!] starting $CADDY_SERVICE failed"
@@ -107,7 +110,10 @@ start_caddy () {
     return 0
   fi
   sudo systemctl enable --quiet "$CADDY_SERVICE" || die "[!] enabling $CADDY_SERVICE failed"
-  if (($1)); then
+  if (($2)); then
+    sudo systemctl restart "$CADDY_SERVICE" || die "[!] restarting $CADDY_SERVICE failed"
+    log "[+] $CADDY_SERVICE restarted"
+  elif (($1)); then
     sudo systemctl reload "$CADDY_SERVICE" || die "[!] reloading $CADDY_SERVICE failed"
     log "[+] $CADDY_SERVICE reloaded"
   else
