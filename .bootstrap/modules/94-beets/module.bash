@@ -16,8 +16,9 @@
 # lingering, which starts the user manager at boot and keeps the service running without a session.
 # 91-local-sites serves the web app at http://beets-manager through Caddy on 127.0.0.1 port 80.
 # <CLI>_REF (for example BEETS_MANAGER_REF=feat/web-ui) installs that branch, tag, or commit in place of HEAD.
-# A run stops before it reinstalls beets-manager while the web app has an import run planning, in review,
-# or importing, because the restart would end it; BEETS_MANAGER_PORT names the app's port (default 8338).
+# A run stops before it reinstalls beets-manager while the web app's import queue has a job that has not
+# ended, because the restart empties the queue: it ends each such job and discards the choices of each one in
+# review. BEETS_MANAGER_PORT names the app's port (default 8338).
 readonly CLIS=(beets-manager)
 readonly URL_BASE=https://github.com/exbotanical
 readonly COMPLETIONS_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions
@@ -37,7 +38,7 @@ module::install () {
   source "$HOME/.config/nvm/nvm.sh"
   set -u
   has npm || die '[!] npm is missing; 40-node installs it'
-  ! run_active || die '[!] a beets-manager import run is active; finish or cancel it, then rerun ONLY=94-beets'
+  ! queue_busy || die '[!] the beets-manager queue has jobs that have not ended; import or cancel them, then rerun ONLY=94-beets'
 
   for cli in "${CLIS[@]}"; do
     uv tool install --python 3.14 --reinstall "$(source_of "$cli")" || die "[!] uv tool install $cli failed"
@@ -63,11 +64,20 @@ source_of () {
   printf 'git+%s/%s%s' "$URL_BASE" "$1" "${ref:+@$ref}"
 }
 
-# Returns 0 when the running web app reports an import run that is planning, in review, or importing.
-run_active () {
-  local run
-  run=$(curl -fsS --max-time 2 "http://127.0.0.1:$PORT/api/run" 2> /dev/null) || return 1
-  [[ $run =~ \"phase\":\"(planning|reviewing|applying)\" ]]
+# Returns 0 when the running web app's queue lists a job whose state is not an ended one. GET /api/queue
+# answers compact JSON in which only the jobs have a "state" key.
+queue_busy () {
+  local queue state
+  queue=$(curl -fsS --max-time 2 "http://127.0.0.1:$PORT/api/queue" 2> /dev/null) || return 1
+  while [[ $queue =~ \"state\":\"([a-z_]+)\" ]]; do
+    state=${BASH_REMATCH[1]}
+    queue=${queue#*"${BASH_REMATCH[0]}"}
+    case $state in
+      imported | skipped | error | cancelled) ;;
+      *) return 0 ;;
+    esac
+  done
+  return 1
 }
 
 # Reloads the user manager so that it sees the unit that 90-dotfiles linked, and restarts the service so that
