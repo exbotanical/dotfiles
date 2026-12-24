@@ -3,15 +3,15 @@
 # systemd/units. It also removes each dangling link in ~/.config/systemd/user that points into the
 # repo, such as one that make install left when a unit moved. Then it enables lingering, which
 # starts the user manager at boot and keeps the services running without a session, and runs
-# `system apply`, which enables and starts each linked unit whose [X-System] section sets
-# Enabled=yes, and stops and disables each set to no. A unit without an [X-System] section, such
-# as the service of a timer, is only linked. 46-releases installs system, and the modules before
+# `hearth apply`, which enables and starts each linked unit whose [X-Hearth] section sets
+# Enabled=yes, and stops and disables each set to no. A unit without an [X-Hearth] section, such
+# as the service of a timer, is only linked. 46-releases installs hearth, and the modules before
 # this one install the programs the units run.
 readonly UNITS_DIR=$REPO_DIR/systemd/units
 readonly USER_UNITS_DIR=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user
 readonly MACHINES_DIR=$REPO_DIR/x11/.config/machines
 readonly MACHINE_FILE=$HOME/.config/machine
-readonly SYSTEM_BIN=$HOME/.local/bin/system
+readonly HEARTH_BIN=$HOME/.local/bin/hearth
 
 # systemctl --user needs the session's user manager, which a headless login may not have.
 module::applies () {
@@ -31,7 +31,7 @@ module::install () {
   done
   systemctl --user daemon-reload || die '[!] systemctl --user daemon-reload failed'
   enable_linger
-  "$SYSTEM_BIN" apply || die '[!] system apply failed'
+  "$HEARTH_BIN" apply || die '[!] hearth apply failed'
 }
 
 module::outdated () {

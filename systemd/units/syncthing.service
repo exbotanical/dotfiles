@@ -27,6 +27,6 @@ NoNewPrivileges=true
 WantedBy=default.target
 
 # The web GUI stays at http://127.0.0.1:8384, which does not serve below a path prefix.
-[X-System]
+[X-Hearth]
 Id=syncthing
 Name=Syncthing

@@ -11,6 +11,6 @@ AccuracySec=30s
 [Install]
 WantedBy=timers.target
 
-[X-System]
+[X-Hearth]
 Id=night
 Name=night
