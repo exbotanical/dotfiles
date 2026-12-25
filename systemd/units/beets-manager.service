@@ -18,9 +18,9 @@ NoNewPrivileges=true
 [Install]
 WantedBy=default.target
 
-# hearth lists this unit, serves its web app at http://hearth/beets/, and checks /api/run.
+# hearth lists this unit, serves its web app at http://hearth/beets/, and checks /api/queue.
 [X-Hearth]
 Id=beets
 Name=beets-manager
 Web=yes
-Health=/api/run
+Health=/api/queue
