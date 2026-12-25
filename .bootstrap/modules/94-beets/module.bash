@@ -15,13 +15,10 @@
 # installed. 98-services links and starts the unit (systemd/units/beets-manager.service), and system
 # serves its web app at http://system/beets/.
 # <CLI>_REF (for example BEETS_MANAGER_REF=feat/web-ui) installs that branch, tag, or commit in place of HEAD.
-# A run stops before it reinstalls beets-manager while the web app's import queue has a job that has not
-# ended, because the restart empties the queue: it ends each such job and discards the choices of each one in
-# review. BEETS_MANAGER_PORT names the app's port (default 8338).
+# The restart empties the web app's import queue.
 readonly CLIS=(beets-manager)
 readonly URL_BASE=https://github.com/exbotanical
 readonly COMPLETIONS_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions
-readonly PORT=${BEETS_MANAGER_PORT:-8338}
 
 # uv executes git to clone each git+https source.
 module::applies () {
@@ -37,7 +34,6 @@ module::install () {
   source "$HOME/.config/nvm/nvm.sh"
   set -u
   has npm || die '[!] npm is missing; 40-node installs it'
-  ! queue_busy || die '[!] the beets-manager queue has jobs that have not ended; import or cancel them, then rerun ONLY=94-beets'
 
   for cli in "${CLIS[@]}"; do
     uv tool install --python 3.14 --reinstall "$(source_of "$cli")" || die "[!] uv tool install $cli failed"
@@ -60,22 +56,6 @@ source_of () {
   name=${name//-/_}_REF
   local ref=${!name:-}
   printf 'git+%s/%s%s' "$URL_BASE" "$1" "${ref:+@$ref}"
-}
-
-# Returns 0 when the running web app's queue lists a job whose state is not an ended one. GET /api/queue
-# answers compact JSON in which only the jobs have a "state" key.
-queue_busy () {
-  local queue state
-  queue=$(curl -fsS --max-time 2 "http://127.0.0.1:$PORT/api/queue" 2> /dev/null) || return 1
-  while [[ $queue =~ \"state\":\"([a-z_]+)\" ]]; do
-    state=${BASH_REMATCH[1]}
-    queue=${queue#*"${BASH_REMATCH[0]}"}
-    case $state in
-      imported | skipped | error | cancelled) ;;
-      *) return 0 ;;
-    esac
-  done
-  return 1
 }
 
 # try-restart restarts the service only when it runs.
