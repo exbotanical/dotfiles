@@ -2,4 +2,4 @@
 # tag, and the SHA-256 of the release's static x86_64 Linux tarball,
 # <name>-<tag>-x86_64-unknown-linux-musl.tar.gz, where <name> is the repository's name.
 exbotanical/theme v0.2.0 b3b8281e2323c50448fef22dfd12f8cd6a9b5bad700b3309b86110889ec22cca
-exbotanical/hearth v0.1.0 c8f8c612d99361f9ac838600688c9f55fa14968781271346b7fa77dbeef44e2f
+exbotanical/hearth v0.2.0 fba7fe182120af7a1badcacf5257b5397650c2bc52c54299ebe736e4f23ffc72
