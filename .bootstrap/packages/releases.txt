@@ -1,5 +1,5 @@
 # One GitHub release per line, which 46-releases installs into ~/.local/bin: the repository, the
 # tag, and the SHA-256 of the release's static x86_64 Linux tarball,
 # <name>-<tag>-x86_64-unknown-linux-musl.tar.gz, where <name> is the repository's name.
-exbotanical/theme v0.2.0 b3b8281e2323c50448fef22dfd12f8cd6a9b5bad700b3309b86110889ec22cca
-exbotanical/hearth v0.3.0 af3a31c579e1fb20e345a53e77be4ce776c1453b7e331dabe15907142ebb3df9
+exbotanical/theme v0.2.1 7453d39659ebb0cd259906a81900ad2e139407d07d037406a62e33099fc16bf3
+exbotanical/hearth v0.3.1 ec469fb97b4dc70bfa41d1d3960897ce4133742057977d172f3c4cb5f8a44336
