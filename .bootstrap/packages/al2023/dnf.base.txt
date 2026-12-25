@@ -9,7 +9,6 @@ tar
 unzip
 vim-enhanced
 
-# The theme hooks and the bootstrap read JSON with jq; 21-pip installs pip.base.txt with
-# python3-pip
+# The theme hooks and the bootstrap read JSON with jq; 21-pip installs the pip lists with python3-pip.
 jq
 python3-pip

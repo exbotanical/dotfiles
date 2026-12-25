@@ -18,7 +18,6 @@ rsync
 shellcheck
 stow
 tmux
-yq
 
 # Toolchain prerequisites: rustup and cargo builds, ghcup, opam
 base-devel

@@ -16,7 +16,6 @@ tmux
 unzip
 vim
 xz-utils
-yq
 
 # Toolchain prerequisites: rustup and cargo builds, ghcup, opam
 build-essential

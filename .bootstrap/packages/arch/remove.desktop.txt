@@ -1,3 +1,5 @@
-# Packages replaced by others; 15-remove-packages removes them before the replacements install.
+# Packages to remove, before the replacements of those that others replace install; 15-remove-packages
+# removes each that is installed.
 eww # replaced by eww-git, whose labels no longer truncate when the bar is full
 npm # nvm's node and npm replace it; pacman's npm does not support pacman's node
+yq # nothing uses it since theme parses the palettes

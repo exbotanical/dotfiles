@@ -1,2 +1,4 @@
-# Packages replaced by others; 15-remove-packages removes them before the replacements install.
+# Packages to remove, before the replacements of those that others replace install; 15-remove-packages
+# removes each that is installed.
 pulseaudio # replaced by pipewire-pulse
+yq # nothing uses it since theme parses the palettes
